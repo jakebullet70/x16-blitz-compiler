@@ -312,8 +312,10 @@ _SCEClosed:
 		lda 	#$00 						; end-of-program line = $FE00 for forward THEN / goto-past-end.
 		ldy 	#$FE 						; Deliberately NOT $FFxx: STRFindLine treats any entry whose
 		jsr 	STRMarkLine 				; line-number high byte is $FF as the end-of-table sentinel,
-		lda 	#PCD_EXIT 					; so only the $FFFF prologue line (the last entry) may use it.
+		lda 	#PCD_CMD_SHIFT 			; so only the $FFFF prologue line (the last entry) may use it.
 		jsr 	WriteCodeByte 				; ($FE00 is above every real line and forward-THEN target.)
+		lda 	#PCD_END & $FF 			; END is two bytes. PCD_EXIT stops the emulator.
+		jsr 	WriteCodeByte
 		;
 		;		The implicit-DIM prologue. Unreachable by fall-through (the END above stops first);
 		;		entered only by the GOTO $FFFF that StartCompiler emitted at the very top. It

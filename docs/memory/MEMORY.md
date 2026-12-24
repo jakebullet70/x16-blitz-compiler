@@ -91,7 +91,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [GPC JOY high byte diverges](gpc-joy-high-byte-diverges.md) — FIXED in runtime build 129; [GPC PSGVOL and FMVOL were inverted](gpc-psgvol-fmvol-inverted.md) — FIXED in runtime build 130
 - [X16 BASIC conformance](blitz-x16-basic-conformance.md) — 4 defects fixed, PEEK/SYS ROM bank fixed in build 133; `SLEEP 0` still diverges
 - [Interpreter LOAD chain is safe](x16-interpreter-load-chain-is-safe.md) — R49 moves VARTAB
-- [No END crashes at exit](program-without-end-crashes.md) — end every test program with END
+- [No END crashed at exit, FIXED in 1.2.1](program-without-end-crashes.md) — objects from 1.2.0 or older still crash
 - [X16 BASIC coverage](gpc-x16-basic-coverage.md) — the 7 lexer blockers on valid X16 BASIC
 - [R44+ keywords](blitz-x16-r44-plus-keywords.md) — CLOSED: all 10 are in; do not re-fix
 
