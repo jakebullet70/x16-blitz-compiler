@@ -135,7 +135,7 @@ class TestScript(object):
 		self.checkExpression(self.areEqual(n1,n2))
 
 	def checkAreNearlyEqual(self,n1,n2,percent = 0.1):
-		self.checkExpression(self.areNearlyEqual(n1,n2))
+		self.checkExpression(self.areNearlyEqual(n1,n2,percent))
 
 	def checkStringEqual(self,s1,s2):
 		self.checkExpression(s1+" <> "+s2)

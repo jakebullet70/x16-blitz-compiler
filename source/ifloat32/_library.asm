@@ -365,13 +365,26 @@ FloatCompare:
 
 _FCCompareFloat:	
 		;
-		;		At this point the mantissae are equal. If we were comparing integers
-		; 		then this should be zero - if float we ignore the lowest 12 bits, which gives
-		;		an approximation for equality of 1 part in 2^18
-		; 		This is about 1 part in 500,000 - so it is "almost equal".
-		;			
-		lda 	NSMantissa1,x 			 	; so we ignore this - by changing bits checked
+		;		The difference is not normalised. Its mantissa counts units of the last bit of the
+		;		larger number, whose mantissa is in [2^31,2^32).
+		;
+		;		Below 2^28 the lowest 4 bits are ignored. Numbers up to 15 units apart, 1 part in
+		;		2^27 or less, are equal, so a rounding error in a sum does not make it unequal.
+		;
+		;		From 2^28 (exponent -3) up the check is exact, as 15 units there can be 1 or more
+		;		and would make different whole numbers equal.
+		;
+		lda 	NSExponent,x 				; exponent -3 or more ?
+		clc
+		adc 	#3
+		bpl 	_FCExact
+		lda 	NSMantissa0,x 				; no, ignore the lowest 4 bits.
 		and 	#$F0
+		bra 	_FCCheckRest
+_FCExact:
+		lda 	NSMantissa0,x 				; yes, check every bit.
+_FCCheckRest:
+		ora 	NSMantissa1,x
 		ora 	NSMantissa2,x
 		ora 	NSMantissa3,x
 		beq 	_FCExit 					; zero, so approximately identical

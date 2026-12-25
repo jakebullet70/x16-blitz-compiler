@@ -63,8 +63,8 @@ Pulling that thread turned up two more, both pre-existing and both in the same a
   by `decimalPlaces`, there is nothing to guard against; it simply runs until the remainder is zero.
 
 **Why this survived since 2023, and the thing to remember:** the randomised ifloat32 / compiler-runtime suites assert with
-`f.cmp =`, which is `FloatCompare` — and `FloatCompare` deliberately **ignores the low 12 bits** of a float difference
-(`compare.asm`, ~1 part in 2^18). A 1-ULP error is ~8000x finer than that tolerance, so **the suites are structurally blind to
+`f.cmp =`, which is `FloatCompare` — and `FloatCompare` deliberately **ignores the low 4 bits** of a float difference
+below 2^28 (it was 12 bits up to 1.2.1, see [[float-compare-slack]]). A 1-ULP error is finer than that tolerance, so **the suites are structurally blind to
 ULP bugs and always will be.** This is also the answer to the old "compare and subtract disagree about equality" note: they
 never claimed the same thing. `FloatAdd`/`FloatSubtract` are exact and deliberately **do not normalise** their result
 (`addsub.asm` says so), while `IF A=B` is an approximate compare by design. Nothing to fix there.

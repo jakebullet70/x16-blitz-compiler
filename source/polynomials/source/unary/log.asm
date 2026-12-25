@@ -38,8 +38,8 @@ FloatLogarithm:
 		;		Normalised, the mantissa sits in [2^31,2^32), so 1.0 is the ONLY value with
 		;		mantissa $80000000 and exponent -31 -- this is an exact identity test.
 		;
-		;		Deliberately NOT FloatCompare: that ignores the low 12 bits of the difference
-		;		(compare.asm calls it "almost equal", 1 part in ~500,000), so it would also
+		;		Deliberately NOT FloatCompare: that ignores the low 4 bits of the difference
+		;		(1 part in 2^27, see compare.asm), so it would also
 		;		swallow everything just either side of 1 and return 0 for logarithms that are
 		;		genuinely non-zero -- trading a wrong answer at one point for wrong answers
 		;		across a whole neighbourhood.

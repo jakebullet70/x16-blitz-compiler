@@ -25,8 +25,11 @@ class TestBinary(TestScript):
 		#
 		n1 = self.getNumber()
 		n2 = self.getNumber()
-		self.checkEqual("{0}+{1}".format(n1,n2),n1+n2)
-		self.checkEqual("{0}-{1}".format(n1,n2),n1-n2)
+		#		+ and - are checked to within 0.0001 (percent 0). The difference of two near numbers
+		#		keeps the rounding of both, which "=" does not ignore.
+		#
+		self.checkAreNearlyEqual("{0}+{1}".format(n1,n2),n1+n2,0)
+		self.checkAreNearlyEqual("{0}-{1}".format(n1,n2),n1-n2,0)
 		self.checkAreNearlyEqual("{0}*{1}".format(n1,n2),n1*n2)
 		if n2 != 0:
 			self.checkAreNearlyEqual("{0}/{1}".format(n1,n2),n1/n2)
