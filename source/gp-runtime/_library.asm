@@ -255,7 +255,12 @@ _CLDecLow:
 		jsr 	StackCloseFrame 			; counter hit zero, drop the frame and fall through
 		ldy 	#0
 		.exitcmd
+		;
+		;		The body may start in the middle of a line, past its new.line, so the temporary
+		;		strings of this pass are given back here.
+		;
 _CLBack:
+		.resetStringSystem
 		jsr 	StackLoadCurrentPosition 	; back to the top of the body (sets Y = 0)
 		.exitcmd
 

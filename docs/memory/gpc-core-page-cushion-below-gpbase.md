@@ -8,7 +8,10 @@ metadata:
   modified: 2026-10-02T08:27:52.926Z
 ---
 
-**Re-measured 2026-10-02, build 131: 2 bytes left.** The cushion was 6 on build 130. The channel
+**Re-measured 2026-12-25, build 135: 154 bytes left under `GPBase $3100`,** and 81 under
+`ObjectBase $3700` for the GP block.
+
+**Re-measured 2026-10-02, build 131: 2 bytes left under `GPBase $3000`.** The cushion was 6 on build 130. The channel
 fix in [[file-io-error-in-gpdo-key-loop]] took 4. The next core change of 3 bytes or more needs
 room found first.
 

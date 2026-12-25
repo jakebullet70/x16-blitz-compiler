@@ -5387,9 +5387,11 @@ _CNDownStep:
 		cmp 	#255 						; gone lower
 		beq 	_CNExitFor
 		;
-		; 		Here to loop back
+		; 		Here to loop back. The body may start in the middle of a line, past its new.line,
+		;		so the temporary strings of this pass are given back here.
 		;
 _CNLoopBack:
+		.resetStringSystem
 		jsr 	StackLoadCurrentPosition 	; loop back
 		ldy 	#0
 		.exitcmd
