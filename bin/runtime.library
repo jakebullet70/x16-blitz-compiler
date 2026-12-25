@@ -5327,16 +5327,19 @@ _CNNoIndexVariable:
 		;
 		;		Increment the index, overwrite index reference with index value
 		;		
-		ldy 	#5 							; copy address to zTemp0, save for write back
+		ldy 	#5 							; copy address to zTemp0
 		lda 	(runtimeStackPtr),y
-		pha
 		sta 	zTemp0
 		iny
 		lda 	(runtimeStackPtr),y
 		clc 
 		adc 	variableStartPage 			; point to variable page.
-		pha
 		sta 	zTemp0+1
+_CNGeneralNext:
+		lda 	zTemp0 						; save for write back
+		pha
+		lda 	zTemp0+1
+		pha
 		jsr 	ReadFloatZTemp0Sub 			; read current index onto stack.
 		;		
 		ldy 	#7  						; read step onto stack +1
@@ -5429,6 +5432,15 @@ _CNOptimisedNext:
 		adc 	variableStartPage 			; point to variable page.
 		sta 	zTemp0+1
 		;
+		;		The body may have stored a fraction or a negative number in the index. Then the
+		;		status (offset 5) or the exponent (offset 4) is not zero.
+		;
+		dey
+		lda 	(zTemp0),y
+		dey
+		ora 	(zTemp0),y
+		bne 	_CNGeneralNext
+		;
 		;		Add the step. The carry is all that goes on into the next byte. It never leaves the
 		;		top byte, because the index is a positive 31 bit integer and the step one byte.
 		;
@@ -5443,29 +5455,22 @@ _CNOIncrement:
 		lda 	#0
 		bcs 	_CNOIncrement
 		;
-		;		Point zTemp1 to the terminal value, easier access
-		;
-		clc
-		lda 	runtimeStackPtr
-		adc 	#13
-		sta 	zTemp1
-		lda 	runtimeStackPtr+1
-		adc 	#0
-		sta 	zTemp1+1
-		;
 		;		Calculate terminal - value, when this goes -ve loop over.
 		;
-		ldy 	#0
-		lda 	(zTemp1),y 					; byte 0
-		cmp 	(zTemp0),y
+		ldy 	#13
+		lda 	(runtimeStackPtr),y 		; byte 0
+		cmp 	(zTemp0)
 		iny
-		lda 	(zTemp1),y 					; byte 1
+		lda 	(runtimeStackPtr),y 		; byte 1
+		ldy 	#1
 		sbc 	(zTemp0),y
-		iny
-		lda 	(zTemp1),y 					; byte 2
+		ldy 	#15
+		lda 	(runtimeStackPtr),y 		; byte 2
+		ldy 	#2
 		sbc 	(zTemp0),y
-		iny
-		lda 	(zTemp1),y 					; byte 3
+		ldy 	#16
+		lda 	(runtimeStackPtr),y 		; byte 3
+		ldy 	#3
 		sbc 	(zTemp0),y
 		bcc	 	_CNExitFor
 		bra 	_CNLoopBack

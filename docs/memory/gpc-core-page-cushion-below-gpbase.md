@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-02T08:27:52.926Z
 ---
 
-**Re-measured 2026-12-25, build 135: 140 bytes left under `GPBase $3100`,** and 81 under
+**Re-measured 2026-12-25, build 136: 119 bytes left under `GPBase $3100`,** and 81 under
 `ObjectBase $3700` for the GP block.
 
 **Re-measured 2026-10-02, build 131: 2 bytes left under `GPBase $3000`.** The cushion was 6 on build 130. The channel
