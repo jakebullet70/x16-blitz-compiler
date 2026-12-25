@@ -27,7 +27,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [FOR with a float start](for-loop-with-a-float-start.md) — FIXED in runtime 135, for 1.2.2; `FOR I=.5 TO 3` ran once
 - [Negative fractions round down](negative-fractions-round-down.md) — FIXED in runtime 136, not released; `A%=-1.9` gave -1, `AND`/`OR`/`NOT` too
 - [FOR index changed in the body](for-index-changed-in-the-body.md) — FIXED in runtime 136, not released; a fraction ended the loop, a negative number counted down
-- [FN above its DEF FN](fn-above-its-def-fn.md) — FIXED in the compiler, not released; it stopped with `BAD VALUE`; across banks the `DEF FN` still goes first
+- [FN above its DEF FN, and a second DEF FN](fn-above-its-def-fn.md) — FIXED in the compiler, not released; the calls go through five table entries; both stop at a bank border
 - [One-line loop strings](one-line-loop-temporaries.md) — FIXED in runtime 135, for 1.2.2
 - [Release 1.1.0 state](release-1-1-0-state.md) — 1.1.0 zip (build 131) is with a tester since 2026-10-05, keep it; 1.2.0 zip built 2026-10-08; [USER-RUNS demos broken by Build 127](user-runs-demos-broken-by-build-127.md) — runtimes sit beside each sample; the tree is on build 131
 - [Tool home goes stale](tool-home-goes-stale.md) — sample builds run /GPC/GPC.BIN, which no commit refreshes; copy a new compiler there by hand; [Tool home layout deferred](tool-home-layout-deferred.md) — /GPC/ + /BASIC-SRC/ is next-version; research in docs/blitz/TOOL-HOME-LAYOUT.RESEARCH.md

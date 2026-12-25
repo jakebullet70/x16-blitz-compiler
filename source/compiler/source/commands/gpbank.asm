@@ -1287,10 +1287,11 @@ _GBGGRefused:
 ;							GPBankScanLines read before the first pass, so pass one decides a
 ;							forward GOSUB exactly as pass two does.
 ;		GPBankAddressCall 	a DEF FN, GP.FN or GP.SUB call, whose target is an ADDRESS. The body is
-;							always behind the call, so every pass already knows which region
-;							holds it. In pass one the region still open reads as low memory, and
-;							only a call from inside that same region can reach it, which is left
-;							plain anyway.
+;							behind the call, so every pass already knows which region holds it.
+;							An FN call can be above a DEF FN of its name. All bodies of one name
+;							are in one bank then, and see FNCompile. In pass one the region
+;							still open reads as low memory, and only a call from inside that
+;							same region can reach it, which is left plain anyway.
 ;
 ;		Either one leaves branchOpcode as PCD_CMD_BGOSUB and the bank in branchBank, or changes
 ;		nothing. NOTHING CHANGES FOR A CALL INSIDE ONE REGION: its bank is selected already, and

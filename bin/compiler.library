@@ -2376,10 +2376,7 @@ SetVariableRecordToCodePosition:
 		sta 	(zTemp0),y 					; offset 4 = high). It used to be stored byte-swapped,
 		iny 								; which FindVariable (X=[3], Y=[4]) then handed to the FN
 		lda 	objPtr+1 					; call code with the bytes reversed -- so a called FN
-		sta 	(zTemp0),y 					; jumped to a garbage address. FNCompile is the only reader.
-		iny
-		lda 	#0 							; offset 5: the address is known. See FNOpen.
-		sta 	(zTemp0),y
+		sta 	(zTemp0),y 					; jumped to a garbage address. GP.SUB and GP.FN read it.
 		ply
 		pla
 		.varstore_release
@@ -3953,7 +3950,7 @@ _CDJumpDone:
 		jsr 	GetNextNonSpace				; get variable name w/type must be array e.g. DEF FNx(a)
 		jsr 	ExtractVariableName 
 		txa
-		bpl 	_CDError
+		bpl 	_CDBadName
 		;
 		txa 								; convert to a function reference - bit 7:0 clear bit 7:1 set
 		and 	#$7F
@@ -3962,28 +3959,40 @@ _CDJumpDone:
 		ora 	#$80
 		tay
 		;
-		;		Create the FNxx( record and give it the address.
+		;		Find the FNxx( record, or create it. YX is its first cell and A the number of DEF FN
+		;		lines read so far, see FNOpen. $80 says that only calls above this line made the
+		;		record. The line is then retained, because pass zero has no edge from those calls.
 		;
 		jsr 	FindVariable				; does it already exist ?
 		bcs 	_CDUsed
-		jsr 	CreateVariableRecord 		; create the record for it & put the data in it.
-		jsr 	SetVariableRecordToCodePosition
-		bra 	_CDPlaced
-		;
-		;		It exists. Bit 7 of the type byte says that only calls above this line made it. YX is
-		;		then the alternative they wait on, and it lands here. The line is retained, because
-		;		pass zero has no edge from those calls.
-		;
+		jsr 	FNOpen
+		bra 	_CDNamed
+_CDBadName:
+		.error_syntax
 _CDUsed:
-		asl 	a
-		bcc 	_CDError 					; a second DEF FN of the same name
-		stx 	blockAlt
-		sty 	blockAlt+1
-		jsr 	SetVariableRecordToCodePosition
-		jsr 	BlockAltHere
-		lda 	#1
-		sta 	dcRetain
+		cmp 	#$80
+		bne 	_CDNamed
+		inc 	dcRetain
+_CDNamed:
+		stx 	defCells
+		sty 	defCells+1
+		inc 	a 							; the number of this one, from 1
+		and 	#$7F
+		beq 	_CDBadName
+		sta 	defNumber
+		lda 	zTemp0
+		sta 	defRecord
+		lda 	zTemp0+1
+		sta 	defRecord+1
+		lda 	objPtr 						; where the body starts
+		sta 	defBody
+		lda 	objPtr+1
+		sta 	defBody+1
+		dec 	defNumber 					; the calls go straight to the body of the first
+		bne 	_CDPlaced
+		jsr 	CDEntryHere
 _CDPlaced:
+		inc 	defNumber
 		;
 		;		Get the address to update.
 		;
@@ -4012,14 +4021,139 @@ _CDPlaced:
 		sec
 		jsr 	CDReadWriteVariable 		; A is now reset to its old value
 		.keyword PCD_RETURN 				; return as we'll call it from a subroutine
-		lda 	defEnd 						; the jump over the body lands here
+		ldx 	defNumber
+		dex
+		bne 	_CDAgain
+		;
+		;		The first DEF FN of the name. A second one moves its jump, so write down which
+		;		alternative that is and where it goes now.
+		;
+		lda 	#FNC_END
+		jsr 	CDCellHere
+		lda 	defEnd
+		sta 	blockValue
 		sta 	blockAlt
 		lda 	defEnd+1
+		sta 	blockValue+1
 		sta 	blockAlt+1
-		jmp 	BlockAltHere
+		lda 	#FNC_JUMP
+		jsr 	CDCellWrite
+		jsr 	CDAltHere
+		jmp 	_CDCount
 
 _CDError:
 		.error_syntax
+
+_CDBank:
+		jsr 	CallErrorHandler
+		.text 	"DEF FN AGAIN IN ANOTHER BANK", 0
+		;
+		;		Another DEF FN of the same name. The one that ran last is the one that counts, and a
+		;		hidden integer variable, the selector, holds its number, or 0 for the first. The
+		;		statement compiles as
+		;
+		;				goto SET
+		;		BODY	the body, return
+		;		ENTRY	if selector = number goto BODY else goto the ENTRY before this one
+		;		FIRST	selector = 0, goto the end of the first DEF FN 		(second DEF FN only)
+		;		SET 	selector = number
+		;
+		;		The calls go to the last ENTRY, and the jump of the first DEF FN goes to FIRST. A
+		;		function with one DEF FN has none of this.
+		;
+_CDAgain:
+		lda 	#FNC_PREVIOUS
+		jsr 	CDCellTarget
+		lda 	branchTarget
+		sta 	defPrevious
+		lda 	branchTarget+1
+		sta 	defPrevious+1
+		lda 	#PCD_CMD_FNGOSUB 			; a goto cannot select a bank, so both have to be in
+		sta 	branchOpcode 				; the same one
+		jsr 	GPBankAddressCall
+		lda 	branchOpcode
+		cmp 	#PCD_CMD_FNGOSUB
+		bne 	_CDBank
+		;
+		jsr 	CDEntryHere
+		ldx 	defNumber
+		cpx 	#2
+		bne 	_CDSelector
+		lda 	freeVariableMemory 			; the second makes the selector
+		sta 	blockValue
+		lda 	freeVariableMemory+1
+		sta 	blockValue+1
+		lda 	#FNC_SELECTOR
+		jsr 	CDCellWrite
+		lda 	#NSSIInt16
+		jsr 	AllocateBytesForType
+_CDSelector:
+		lda 	#FNC_SELECTOR
+		jsr 	CDCellRead
+		lda 	blockValue
+		sta 	defVariable
+		lda 	blockValue+1
+		sta 	defVariable+1
+		lda 	#NSSIInt16
+		sta 	defType
+		;
+		clc 								; ENTRY
+		jsr 	CDReadWriteVariable
+		lda 	defNumber
+		jsr 	PushIntegerA
+		.keyword PCD_FCMD_CMP 				; 0 when they are equal
+		lda 	defBody
+		sta 	branchTarget
+		lda 	defBody+1
+		sta 	branchTarget+1
+		lda 	#PCD_CMD_GOTOCMD_Z
+		jsr 	WriteBranchToAddress
+		lda 	defPrevious
+		sta 	branchTarget
+		lda 	defPrevious+1
+		sta 	branchTarget+1
+		lda 	#PCD_CMD_GOTO
+		jsr 	WriteBranchToAddress
+		;
+		ldx 	defNumber
+		cpx 	#2
+		bne 	_CDSet
+		lda 	#FNC_JUMP 					; FIRST
+		jsr 	CDCellRead
+		lda 	blockValue
+		sta 	blockAlt
+		lda 	blockValue+1
+		sta 	blockAlt+1
+		jsr 	CDAltHere
+		lda 	#0
+		jsr 	CDSetSelector
+		lda 	#FNC_END
+		jsr 	CDCellTarget
+		lda 	#PCD_CMD_GOTO
+		jsr 	WriteBranchToAddress
+_CDSet:
+		lda 	defEnd 						; SET
+		sta 	blockAlt
+		lda 	defEnd+1
+		sta 	blockAlt+1
+		jsr 	BlockAltHere
+		lda 	defNumber
+		jsr 	CDSetSelector
+_CDCount:
+		lda 	defRecord 					; one more DEF FN of this name
+		sta 	zTemp0
+		lda 	defRecord+1
+		sta 	zTemp0+1
+		.varstore_access
+		ldy 	#5
+		lda 	defNumber
+		sta 	(zTemp0),y
+		.varstore_release
+		rts
+
+CDSetSelector: 								; the selector = A
+		jsr 	PushIntegerA
+		sec
 
 CDReadWriteVariable:
 		ldy 	defVariable+1 				; set up YX
@@ -4028,7 +4162,77 @@ CDReadWriteVariable:
 		jsr 	GetSetVariable
 		rts
 
+;
+;		The alternative in blockAlt lands here. Pass two does not compare it, as BlockAltHere does,
+;		because a second DEF FN moves the one of the first.
+;
+CDAltHere:
+		lda 	passNumber
+		bne 	_CDAHExit
+		jmp 	BlockAltHere
+_CDAHExit:
+		rts
+
+;
+;		The calls go to the code position. Pass two reads where they end up, so only pass one writes
+;		that cell.
+;
+CDEntryHere:
+		lda 	#FNC_PREVIOUS
+		jsr 	CDCellHere
+		lda 	passNumber
+		bne 	_CDEHExit
+		lda 	#FNC_ENTRY
+		bra 	CDCellHere
+_CDEHExit:
+		rts
+
+;
+;		Cell A of this function: written from the code position, written from blockValue, read to
+;		blockValue, and read to branchTarget. A position is kept one short, as in every alternative.
+;
+CDCellHere:
+		pha
+		sec
+		lda 	objPtr
+		sbc 	#1
+		sta 	blockValue
+		lda 	objPtr+1
+		sbc 	#0
+		sta 	blockValue+1
+		pla
+CDCellWrite:
+		jsr 	CDCellIndex
+		jmp 	BlockAltWrite
+
+CDCellTarget:
+		jsr 	CDCellRead
+		jmp 	BlockPlusOne
+
+CDCellRead:
+		jsr 	CDCellIndex
+		jmp 	BlockAltFetch
+
+CDCellIndex:
+		clc
+		adc 	defCells
+		sta 	blockIndex
+		lda 	defCells+1
+		adc 	#0
+		sta 	blockIndex+1
+		rts
+
 defEnd: 									; the alternative that holds where the body ends
+		.fill 	2
+defCells: 									; the first cell of the function
+		.fill 	2
+defNumber: 									; 1 for the first DEF FN of the name, then 2, 3...
+		.fill 	1
+defRecord: 									; its variable record
+		.fill 	2
+defBody: 									; where the body starts
+		.fill 	2
+defPrevious: 								; where the calls went before this DEF FN
 		.fill 	2
 		.send code
 
@@ -4961,17 +5165,15 @@ FNCompile:
 		bcs 	_FNKnown
 		jsr 	FNOpen 						; no -- its DEF FN is further down
 _FNKnown:
-		pha 								; bit 7: YX is an alternative, not an address
+		pha 								; bit 7: no DEF FN has been read yet
 		;
-		;		FindVariable returns the FN body's ABSOLUTE code position in X (low) and Y (high),
-		;		as stored by SetVariableRecordToCodePosition, or the alternative that stands for it
-		;		when bit 7 of A is set, see FNOpen. Emit an address verbatim as the operand of a
-		;		.fngosub -- its own opcode, so the branch writer turns this absolute address into an
-		;		offset (like any branch) instead of mistaking it for a source line number. Push
-		;		high then low so, after the argument is compiled, the low byte is written first.
+		;		FindVariable returns the function's first cell in YX, see FNOpen. It holds the
+		;		ABSOLUTE code position the calls go to. That is the operand of a .fngosub -- its own
+		;		opcode, so the branch writer turns this absolute address into an offset (like any
+		;		branch) instead of mistaking it for a source line number.
 		;
-		phy 								; abs HIGH
-		phx 								; abs LOW  (top of stack)
+		phy
+		phx
 		;
 		;		Handle <expression>)
 		;
@@ -4979,16 +5181,18 @@ _FNKnown:
 		jsr 	CheckNextRParen
 		;
 		;		Compile the call : .fngosub <lo> <hi>. Pass one only counts the three bytes;
-		;		pass two writes the offset. The body is BEHIND the call here, so the address is
-		;		already final. Either way the operand goes through the branch writer, which knows
-		;		what to correct when one end is inside a GP.BANKED region.
+		;		pass two writes the offset. The address is final in pass two, also when another
+		;		DEF FN of the name is further down. Either way the operand goes through the branch
+		;		writer, which knows what to correct when one end is inside a GP.BANKED region.
 		;
-		pla 								; abs LOW
-		sta 	branchTarget
-		pla 								; abs HIGH
-		sta 	branchTarget+1
+		pla
+		sta 	blockIndex
+		pla
+		sta 	blockIndex+1
+		jsr 	BlockAltFetch
 		pla
 		bmi 	_FNAbove
+		jsr 	BlockPlusOne
 		lda 	#PCD_CMD_FNGOSUB
 		jsr 	WriteBranchToAddress
 
@@ -5007,11 +5211,6 @@ _FNAbove:
 
 _FNResolve:
 		sta 	branchOpcode
-		lda 	branchTarget
-		sta 	blockIndex
-		lda 	branchTarget+1
-		sta 	blockIndex+1
-		jsr 	BlockAltFetch
 		lda 	blockValue 					; still zero: no DEF FN placed it
 		ora 	blockValue+1
 		beq 	_FNError
@@ -5033,19 +5232,59 @@ _FNBank:
 
 ; ************************************************************************************************
 ;
-;		The first call of a function whose DEF FN is further down. Creates its record with an
-;		alternative in place of the address and bit 7 set in the type byte. CommandDEF places the
-;		alternative. Name in YX on entry; the record's YX and A on exit, as FindVariable gives them.
+;		The first call or the first DEF FN of a function. Creates its record. Name in YX on entry;
+;		the record's YX and A on exit, as FindVariable gives them.
+;
+;		A function keeps what it needs in FN_CELLS alternatives in a row. The record holds the first
+;		of them in place of an address, and the number of DEF FN lines read in place of a type, or
+;		$80 while there is none. FNC_ENTRY and the jump of the first DEF FN carry pass one's answer
+;		over to pass two. The other cells are written again before pass two reads them.
 ;
 ; ************************************************************************************************
 
+FNC_ENTRY = 0 								; where the calls go. 0: no DEF FN yet
+FNC_JUMP = 1 								; the alternative the first DEF FN jumps by
+FNC_END = 2 								; the end of the first DEF FN
+FNC_PREVIOUS = 3 							; FNC_ENTRY as it stands at this line
+FNC_SELECTOR = 4 							; the variable that holds which DEF FN ran last
+FN_CELLS = 5
+
 FNOpen:
-		jsr 	CreateVariableRecord
+		phy
+		phx
 		jsr 	BlockAltOpen
-		inc 	dcStartAlts 				; not a structure, as in CommandDEF
+		lda 	blockAlt
+		sta 	blockIndex
+		pha
+		lda 	blockAlt+1
+		sta 	blockIndex+1
+		pha
+		ldx 	#FN_CELLS-1
+_FNOCell:
+		jsr 	BlockAltOpen
+		dex
+		bne 	_FNOCell
+		clc 								; not a structure, as in CommandDEF
+		lda 	dcStartAlts
+		adc 	#FN_CELLS
+		sta 	dcStartAlts
+		lda 	passNumber
+		bne 	_FNORecord
+		stz 	blockValue 					; not placed yet. Zero is no body's address, and
+		stz 	blockValue+1 				; GPBankAdjust leaves it alone
+		jsr 	BlockAltWrite
+_FNORecord:
+		ply 								; the first cell, in blockAlt while the name is in YX
+		sty 	blockAlt+1
+		ply
+		sty 	blockAlt
+		plx
+		ply
+		jsr 	CreateVariableRecord
 		.varstore_access
 		ldy 	#3
 		lda 	blockAlt
+		tax
 		sta 	(zTemp0),y
 		iny
 		lda 	blockAlt+1
@@ -5054,19 +5293,7 @@ FNOpen:
 		lda 	#$80
 		sta 	(zTemp0),y
 		.varstore_release
-		lda 	passNumber
-		bne 	_FNOExit
-		lda 	blockAlt 					; not placed yet. Zero is no body's address, and
-		sta 	blockIndex 					; GPBankAdjust leaves it alone
-		lda 	blockAlt+1
-		sta 	blockIndex+1
-		stz 	blockValue
-		stz 	blockValue+1
-		jsr 	BlockAltWrite
-_FNOExit:
-		ldx 	blockAlt
 		ldy 	blockAlt+1
-		lda 	#$80
 		rts
 		.send code
 
@@ -7283,8 +7510,8 @@ _WBTNoLine:
 ; ************************************************************************************************
 ;
 ;		The same, for the one operand that is an ABSOLUTE code address rather than a line: the
-;		body of an FN, which FNCompile reads out of the variable record. Opcode in A, address in
-;		branchTarget.
+;		body of an FN, which FNCompile reads out of the function's first cell. Opcode in A, address
+;		in branchTarget.
 ;
 ; ************************************************************************************************
 
@@ -10977,10 +11204,11 @@ _GBGGRefused:
 ;							GPBankScanLines read before the first pass, so pass one decides a
 ;							forward GOSUB exactly as pass two does.
 ;		GPBankAddressCall 	a DEF FN, GP.FN or GP.SUB call, whose target is an ADDRESS. The body is
-;							always behind the call, so every pass already knows which region
-;							holds it. In pass one the region still open reads as low memory, and
-;							only a call from inside that same region can reach it, which is left
-;							plain anyway.
+;							behind the call, so every pass already knows which region holds it.
+;							An FN call can be above a DEF FN of its name. All bodies of one name
+;							are in one bank then, and see FNCompile. In pass one the region
+;							still open reads as low memory, and only a call from inside that
+;							same region can reach it, which is left plain anyway.
 ;
 ;		Either one leaves branchOpcode as PCD_CMD_BGOSUB and the bank in branchBank, or changes
 ;		nothing. NOTHING CHANGES FOR A CALL INSIDE ONE REGION: its bank is selected already, and

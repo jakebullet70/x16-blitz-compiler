@@ -112,10 +112,7 @@ SetVariableRecordToCodePosition:
 		sta 	(zTemp0),y 					; offset 4 = high). It used to be stored byte-swapped,
 		iny 								; which FindVariable (X=[3], Y=[4]) then handed to the FN
 		lda 	objPtr+1 					; call code with the bytes reversed -- so a called FN
-		sta 	(zTemp0),y 					; jumped to a garbage address. FNCompile is the only reader.
-		iny
-		lda 	#0 							; offset 5: the address is known. See FNOpen.
-		sta 	(zTemp0),y
+		sta 	(zTemp0),y 					; jumped to a garbage address. GP.SUB and GP.FN read it.
 		ply
 		pla
 		.varstore_release

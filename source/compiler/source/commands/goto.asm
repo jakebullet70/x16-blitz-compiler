@@ -509,8 +509,8 @@ _WBTNoLine:
 ; ************************************************************************************************
 ;
 ;		The same, for the one operand that is an ABSOLUTE code address rather than a line: the
-;		body of an FN, which FNCompile reads out of the variable record. Opcode in A, address in
-;		branchTarget.
+;		body of an FN, which FNCompile reads out of the function's first cell. Opcode in A, address
+;		in branchTarget.
 ;
 ; ************************************************************************************************
 
