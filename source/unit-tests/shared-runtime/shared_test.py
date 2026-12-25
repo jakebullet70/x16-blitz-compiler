@@ -15,9 +15,9 @@
 #		object's byte layout, then runs it twice in the emulator to prove both paths:
 #
 #			COLD  a fresh machine (-zeroram, no magic at RTBASE) must LOAD the runtime, then run.
-#			WARM  with the runtime already resident AND its disk file scratched, the program must
+#			WARM  with the runtime already resident AND its disk files scratched, the program must
 #			      still run -- proving it reused the resident copy instead of reloading (a reload
-#			      would ?RT-fail on the now-missing file).
+#			      would ?RT-fail on the now-missing files).
 #
 #		Prerequisites (build them first -- see the Makefile's "build" target):
 #			source/drive/GPC.BIN   the compiler engine      (make libs)
@@ -67,6 +67,7 @@ sys.path.insert(0, os.path.join(ROOT, "source", "runtime", "scripts"))
 from rtname import rc_filename                                          # noqa: E402
 
 RT_NAME  = rc_filename()
+RT_BANK  = RT_NAME.replace("GPC", "GP1", 1)   # the code that goes into bank 1
 RT_MAGIC = b"GP%02d" % RT_ABI          # "GP" + TWO digits: 4 bytes, room to ABI 99
 
 # Files this test creates in source/drive/ (the emulator's drive). All prefixed RT_ and cleaned up.
@@ -77,6 +78,7 @@ WARM_DRV  = "RT_WARM.TXT"
 ROOT_DRV  = "RT_ROOT.TXT"
 SUBDIR    = "RT_SUB"
 RT_BACKUP = os.path.join(TESTING, "RT_RTBAK.BIN")
+RT_BACKUP1 = os.path.join(TESTING, "RT_RTBAK1.BIN")
 GPC_INPUT = os.path.join(TESTING, "GPC.INPUT")
 SCRATCH   = [SRC_BAS, SRC_PRG, OBJ_PRG, WARM_DRV, ROOT_DRV,
              "RT_COMPILE.LOG", "RT_COLD.LOG", "RT_WARM.LOG", "RT_ROOT.LOG"]
@@ -101,9 +103,10 @@ def cleanup():
         if os.path.exists(p):
             try: os.remove(p)
             except OSError: pass
-    if os.path.exists(RT_BACKUP):
-        try: os.remove(RT_BACKUP)
-        except OSError: pass
+    for p in (RT_BACKUP, RT_BACKUP1):
+        if os.path.exists(p):
+            try: os.remove(p)
+            except OSError: pass
     import shutil
     shutil.rmtree(os.path.join(TESTING, SUBDIR), ignore_errors=True)
     if _gpc_input_saved is not None:
@@ -273,36 +276,40 @@ def root_run(marker):
 
 
 # ------------------------------------------------------------------------------------------------
-#		Step 3 -- WARM path: make the runtime resident, DELETE it from disk, then run. Success
-#		proves the resident copy was reused; a reload would ?RT-fail on the missing file.
+#		Step 3 -- WARM path: run the program once, which loads both runtime files, DELETE both from
+#		disk, then load and run it again. A second marker proves the resident copy was reused; a
+#		reload would ?RT-fail on the missing files. The bootstrap wants the magic at RTBASE and at
+#		$A000 in bank 1, so a LOAD of the core file alone does not make the runtime resident.
 # ------------------------------------------------------------------------------------------------
 
 def warm_run(marker):
-    rt = os.path.join(TESTING, RT_NAME)
-    if not os.path.exists(rt):
-        die("WARM: %s missing before test" % RT_NAME)
     import shutil
-    shutil.copyfile(rt, RT_BACKUP)
-    drv = ('LOAD"%s",8,1\n'                   # make the runtime resident at RTBASE (magic set)
-           'OPEN15,8,15,"S:%s"\n'             # scratch it from the disk...
-           'CLOSE15\n'
-           'LOAD"%s"\n'                       # ...load the shared program...
-           'RUN\n' % (RT_NAME, RT_NAME, OBJ_PRG))   # ...run it: MUST use the resident copy
+    files = ((os.path.join(TESTING, RT_NAME), RT_BACKUP), (os.path.join(TESTING, RT_BANK), RT_BACKUP1))
+    for rt, backup in files:
+        if not os.path.exists(rt):
+            die("WARM: %s missing before test" % os.path.basename(rt))
+        shutil.copyfile(rt, backup)
+    run = 'LOAD"%s"\nRUN\n' % OBJ_PRG
+    drv = (run                                 # cold: makes the runtime resident
+           + 'OPEN15,8,15,"S:%s"\nCLOSE15\n' % RT_NAME   # scratch both files from the disk...
+           + 'OPEN15,8,15,"S:%s"\nCLOSE15\n' % RT_BANK
+           + run)                              # ...run it again: MUST use the resident copy
     with open(os.path.join(TESTING, WARM_DRV), "w", newline="\n") as f:
         f.write(drv)
     try:
-        log = run_emu(["-pastewarp", "-echo", "-bas", WARM_DRV], "RT_WARM.LOG", timeout=9)
-        deleted = not os.path.exists(rt)
+        log = run_emu(["-zeroram", "-pastewarp", "-echo", "-bas", WARM_DRV], "RT_WARM.LOG", timeout=10)
+        left = [os.path.basename(rt) for rt, backup in files if os.path.exists(rt)]
     finally:
-        if not os.path.exists(rt) and os.path.exists(RT_BACKUP):
-            shutil.copyfile(RT_BACKUP, rt)     # always restore the runtime
-    if not deleted:
-        die("WARM: DOS scratch did not remove %s -- test would be inconclusive" % RT_NAME)
-    if marker not in log:
-        die("WARM: program marker %r never printed" % marker)
+        for rt, backup in files:
+            if not os.path.exists(rt) and os.path.exists(backup):
+                shutil.copyfile(backup, rt)    # always restore the runtime
+    if left:
+        die("WARM: DOS scratch did not remove %s -- test would be inconclusive" % ", ".join(left))
     if b"?RT" in log:
         die("WARM: ?RT -- it tried to reload the (deleted) runtime instead of reusing the resident copy")
-    print("  ok: WARM -- runtime file scratched, program still ran from the resident copy (%s)"
+    if log.count(marker) != 2:
+        die("WARM: program marker %r printed %d times, expected 2" % (marker, log.count(marker)))
+    print("  ok: WARM -- runtime files scratched, program still ran from the resident copy (%s)"
           % marker.decode())
 
 

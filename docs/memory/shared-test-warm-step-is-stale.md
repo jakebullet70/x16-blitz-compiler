@@ -1,28 +1,30 @@
 ---
 name: shared-test-warm-step-is-stale
-description: "shared_test.py fails its WARM step with ?RTC<nnn> on any build with bank 1 code: the driver loads only GPC.RT, and the bootstrap also wants the magic at $A000 in bank 1. Not a runtime fault."
+description: "FIXED in shared_test.py: the WARM step runs the program twice, because a LOAD of GPC.RT alone does not make the runtime resident; the bootstrap also wants the magic at $A000 in bank 1"
 metadata:
   type: project
 ---
 
-Found 2026-10-02 on runtime build 131. `python source/unit-tests/shared-runtime/shared_test.py`
-passes layout, COLD and ROOT, then fails: `WARM: program marker b'WARMOK' never printed`. The
-emulator log shows `?RTC131`.
+The bootstrap (`source/application/source/compiler/bootstrap.asm`, `_BBCheck`) takes the warm path
+only when the four magic bytes are at `RTBASE` and also at `$A000` in bank 1. They come from two
+files, `GPC.RT.nnn.BIN` and `GP1.RT.nnn.BIN`. A driver that makes the runtime resident with
+`LOAD"GPC.RT.nnn.BIN",8,1` alone goes cold. With the file scratched, that ends in `?RTC<nnn>`.
 
-The WARM driver makes the runtime resident with `LOAD"GPC.RT.nnn.BIN",8,1` only. The bootstrap
-(`source/application/source/compiler/bootstrap.asm`, `_BBCheck`) takes the warm path only when
-the four magic bytes are at `RTBASE` and also at `$A000` in bank 1. The driver never loads
-`GP1.RT.nnn.BIN`, so the bootstrap goes cold and asks for the file the test has just scratched.
-The test was not run on build 130. The check there is the same code, last changed at build 128.
+The WARM step of `source/unit-tests/shared-runtime/shared_test.py` runs the program once, scratches
+both files, then loads and runs it again. It passes when the marker is printed twice and there is no
+`?RT`. It puts both files back afterwards.
 
-**The warm path itself works.** Measured with a driver that runs the program once cold, scratches
-`GPC.RT.131.BIN`, then loads and runs it again: `WARMOK` printed twice, no `?RT`.
+`LOAD"GP1.RT.nnn.BIN",8,1` after `BANK 1` is not a way to load the second file by hand. It leaves ROM
+BASIC at `?OUT OF MEMORY ERROR`, and the next pasted lines fail.
 
-`LOAD"GP1.RT.nnn.BIN",8,1` after `BANK 1` is not the repair. It leaves ROM BASIC at
-`?OUT OF MEMORY ERROR`, and the next pasted lines fail.
+**Measured on runtime build 136, 2026-12-25:** the whole test passes in 31 seconds. With the first
+branch of `_BBCheck` patched to always go cold, the WARM step fails with `?RT`.
 
-**How to apply:** do not read a WARM failure as a runtime regression. The repair is the two-run
-driver above, with the pass test changed to two markers. The test file is not changed yet.
+- After one run and with every runtime file scratched, four more runs of two programs work.
+- A program with a GPB keyword reuses the handlers, and a core-only program runs after it.
+- A program with a GPB keyword after a core-only one loads `GPB.RT.nnn.BIN` again, by design.
+
+**How to apply:** a WARM failure is now a real fault in the bootstrap or the runtime.
 
 Related: [[file-io-error-in-gpdo-key-loop]], [[headless-basl-build-recipe]],
 [[paste-cannot-drive-a-running-program]].

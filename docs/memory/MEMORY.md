@@ -38,7 +38,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [Runtime storage is the golden RAM](runtime-storage-is-golden-ram.md) — $0400 to StorageEnd, which moves; [tests share the product's memory](tests-share-the-products-memory.md)
 - [/GPC/NAME opens from any folder](gpc-home-path-form.md) — measured on R49 hostfs; the plain form works
 - [Paste can't drive a running program](paste-cannot-drive-a-running-program.md) — queue keys with `POKE 780,K:SYS 65219` or `source/scratch/runkeys.py`; x16emu r49 runs tests, Box16 debugs
-- [File I/O dies in a GP.DO key loop](file-io-error-in-gpdo-key-loop.md) — FIXED in runtime build 131: CLS, COLOR and PRINT# mishandled the channel; [shared_test.py WARM step is stale](shared-test-warm-step-is-stale.md) — fails with `?RTC<nnn>`; the driver never loads bank 1, not a runtime fault; [Retired keyword defers to runtime](retired-keyword-defers-to-runtime.md) — stale callers compile clean and explode
+- [File I/O dies in a GP.DO key loop](file-io-error-in-gpdo-key-loop.md) — FIXED in runtime build 131: CLS, COLOR and PRINT# mishandled the channel; [shared_test.py WARM step](shared-test-warm-step-is-stale.md) — FIXED: it runs the program twice; a LOAD of `GPC.RT` alone leaves bank 1 empty, and the bootstrap goes cold; [Retired keyword defers to runtime](retired-keyword-defers-to-runtime.md) — stale callers compile clean and explode
 
 ## GP.BASIC — the GP block and inline assembly
 - [GP.DEFPROC one-line calls](gp-defproc-one-line-calls.md) — BUILT; a body must not call its own verb
