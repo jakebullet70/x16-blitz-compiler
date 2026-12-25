@@ -64,9 +64,25 @@ _CDJumpDone:
 		;		Create the FNxx( record and give it the address.
 		;
 		jsr 	FindVariable				; does it already exist ?
-		bcs 	_CDError 					; if so, that's an error.
+		bcs 	_CDUsed
 		jsr 	CreateVariableRecord 		; create the record for it & put the data in it.
 		jsr 	SetVariableRecordToCodePosition
+		bra 	_CDPlaced
+		;
+		;		It exists. Bit 7 of the type byte says that only calls above this line made it. YX is
+		;		then the alternative they wait on, and it lands here. The line is retained, because
+		;		pass zero has no edge from those calls.
+		;
+_CDUsed:
+		asl 	a
+		bcc 	_CDError 					; a second DEF FN of the same name
+		stx 	blockAlt
+		sty 	blockAlt+1
+		jsr 	SetVariableRecordToCodePosition
+		jsr 	BlockAltHere
+		lda 	#1
+		sta 	dcRetain
+_CDPlaced:
 		;
 		;		Get the address to update.
 		;
