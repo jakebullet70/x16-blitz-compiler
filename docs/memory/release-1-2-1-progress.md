@@ -14,6 +14,9 @@ problems that stay are in README.md.
 only the compiler, the runtimes, the programs compiled with them, README.md and RELEASE-NOTES.md
 differ, and the build numbers in GPBMODS and GUI-LITE.
 
+Published on GitHub on 2026-12-25, tag `V1.2.1` on `0c8ef2c`. The repo is a fork, so `gh release`
+without `-R jakebullet70/x16-blitz-compiler` works on the parent repo.
+
 **How to apply:** a fresh clone needs these before `release.sh stage`:
 
 - `make install`, or the samples find no tool home.
