@@ -17,6 +17,4 @@ The fault needed a float start, a whole limit and a whole step of 1 to 255: `FOR
 step are read through `runtimeStackPtr` with frame offsets. A `dey` or `iny` across the two pointers
 is wrong.
 
-**Still to do for 1.2.2:** put the fix in RELEASE-NOTES.md.
-
-See [[float-compare-slack]] and [[gpc-for-step0-semantics]].
+See [[release-1-2-2-progress]], [[float-compare-slack]] and [[gpc-for-step0-semantics]].

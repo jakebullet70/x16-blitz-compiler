@@ -5591,7 +5591,7 @@ symSavedBank: 								; the caller's RAM bank, while one of ours is selected
 BuildNumber = 135
 		.section code
 VersionText:
-		.text	'V1.2.1',13,0
+		.text	'V1.2.2',13,0
 		.text	'/GPC/'
 RTImageFileText:
 		.text	'GPC.IMG.135.BIN',0

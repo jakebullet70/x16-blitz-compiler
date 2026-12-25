@@ -33,7 +33,4 @@ exact.
 **How to apply:** a randomised suite must not check the difference of two 2-decimal numbers with
 `<>`. `binary.py` checks `+` and `-` to within 0.0001.
 
-**Still to do for 1.2.2:** reword the known issue about near numbers in README.md, and put the change
-in RELEASE-NOTES.md.
-
-See [[for-loop-with-a-float-start]], [[one-line-loop-temporaries]] and [[blitz-x16-basic-conformance]].
+See [[release-1-2-2-progress]], [[for-loop-with-a-float-start]], [[one-line-loop-temporaries]] and [[blitz-x16-basic-conformance]].

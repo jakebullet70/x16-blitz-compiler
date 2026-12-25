@@ -17,8 +17,4 @@ has no lower bound.
 jumps back. Inside a `GP.FN` body the reset is safe, because `.fnsave` has moved the base below the
 caller's temporaries.
 
-**Still to do for 1.2.2:** take the one-line loop out of the known issues in README.md, put the fix
-in RELEASE-NOTES.md, and change the runtime build number from 134 to 135 in both and in
-`GPC-BASIC-TOOLS-SRC/KV-BIN-STORE/readme.md`.
-
-See [[string-heap-scavenger]] and [[release-1-2-1-progress]].
+See [[string-heap-scavenger]] and [[release-1-2-2-progress]].
