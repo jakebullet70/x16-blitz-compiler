@@ -133,6 +133,10 @@ InputBumpNext:
 ;
 ;							Get a new line into the ReadBuffer
 ;
+;		A channel with nothing left to give ends the line, as Return does. When it gave nothing
+;		at all the line is an empty item in quotes. An empty line would not do: GetStringToBuffer
+;		reads on past one, and there is no next line to come.
+;
 ; ************************************************************************************************
 
 InputGetNewLine:
@@ -144,25 +148,44 @@ InputGetNewLine:
 		ldy 	#0 							; line position.
 _IGNLLoop:
 		jsr 	VectorGetCharacter 			; get a character
-		cmp 	#0
-		beq 	_IGNLLoop
+		pha
+		jsr 	InputChannelStatus
+		sta 	inputStatus
+		and 	#$82 						; no byte came. A card gives $C7 for it, a PC folder 0
+		bne 	_IGNLRanOut
+		pla
+		beq 	_IGNLNext 					; no key yet, or a zero byte, which is left out
 		cmp 	#$14 						; Backspace ?
 		beq 	_IGNBackspace
 		cmp 	#$0D 						; Return ?
 		beq 	_IGNExit
 		cpy 	#80 						; buffer full ?
-		beq 	_IGNLLoop
+		beq 	_IGNLNext
 		sta 	InputBuffer,y
 		iny
 		jsr 	IGNLEchoIfScreen
-		bra 	_IGNLLoop
+_IGNLNext:
+		lda 	inputStatus 				; the last byte of a file ends the line. Reading on would
+		and 	#$40 						; turn an ST of 64 into 66.
+		beq 	_IGNLLoop
+		bra 	_IGNExit
+
+_IGNLRanOut:
+		pla
+		cpy 	#0
+		bne 	_IGNExit
+		lda 	#'"'
+		sta 	InputBuffer
+		sta 	InputBuffer+1
+		ldy 	#2
+		bra 	_IGNExit
 
 _IGNBackspace:
 		cpy 	#0
-		beq 	_IGNLLoop
+		beq 	_IGNLNext
 		jsr 	IGNLEchoIfScreen
 		dey
-		bra 	_IGNLLoop
+		bra 	_IGNLNext
 _IGNExit:
 		jsr 	IGNLEchoIfScreen
 		lda 	#0 							; make ASCIIZ
@@ -172,6 +195,19 @@ _IGNExit:
 		plx
 		pla
 		rts		
+
+; ************************************************************************************************
+;
+;		The KERNAL status of the byte just read, in A. The keyboard has none, so it gives 0.
+;
+; ************************************************************************************************
+
+InputChannelStatus:
+		lda 	currentChannel
+		beq 	_ICSExit
+		jsr 	X16_READST
+_ICSExit:
+		rts
 
 ; ************************************************************************************************
 ;
@@ -192,6 +228,8 @@ _IGNLEExit:
 InputBuffer:
 		.fill 	81		
 InputBufferPos:
+		.fill 	1
+inputStatus: 								; the status of the byte InputGetNewLine read last
 		.fill 	1
 		.send storage
 

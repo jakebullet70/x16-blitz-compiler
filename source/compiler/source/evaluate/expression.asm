@@ -202,12 +202,14 @@ _ECAGoLoop:
 ;
 ; ************************************************************************************************
 
+PrecedencePower = 5 						; the level of ^, which binds tighter than a leading -
+
 PrecedenceTable:
 		.byte 	3 					; '+'
 		.byte 	3 					; '-'
 		.byte 	4 					; '*'
 		.byte 	4 					; '/'
-		.byte 	5 					; '^'
+		.byte 	PrecedencePower 	; '^'
 		.byte 	1 					; 'and'
 		.byte 	0 					; 'or'
 		.byte 	2 					; '>'

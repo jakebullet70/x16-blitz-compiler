@@ -55,9 +55,12 @@ _VMCSpaces:
 		cmp 	#" "
 		beq 	_VMCSpaces
 		pha 								; save first character (for the sign test)
-		cmp 	#"-"		 				; is it - ?
+		cmp 	#"+" 						; is it + or - ?
+		beq 	_VMCSign
+		cmp 	#"-"
 		bne 	_VMCStart
-		iny 								; skip over - if so.
+_VMCSign:
+		iny 								; skip over the sign.
 		;
 		;		Evaluation loop
 		;

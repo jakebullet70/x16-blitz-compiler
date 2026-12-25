@@ -1511,13 +1511,9 @@ ESTA_ExpSign = 4 							; just seen the E, a sign may follow.
 ESTA_Exp = 5 								; accumulating the exponent digits.
 
 ;
-;		The exponent's sign arrives as a TOKEN, not as ASCII. This machine is driven straight
-;		from the tokenised BASIC text (compiler: ParseConstant), and the tokeniser has already
-;		folded "+" and "-" into the PLUS and MINUS tokens -- so 1.5E-2 reaches us as
-;		'1' '.' '5' 'E' $AB '2'. Digits and the E itself stay ASCII, which is why testing for
-;		ASCII "-" here silently did the wrong thing: the sign went unrecognised, the number
-;		stopped at 1.5, and the expression parser then read the $AB as a subtraction --
-;		1.5E-2 evaluated to -0.5.
+;		The exponent's sign arrives as a TOKEN from the compiler (ParseConstant), which reads
+;		the tokenised BASIC text: 1.5E-2 reaches it as '1' '.' '5' 'E' $AB '2'. It arrives as
+;		ASCII from the runtime's VAL, READ and INPUT, which read plain text. Both are accepted.
 ;
 ;		ifloat32 does not include the BASIC token table (it is a standalone float library), so
 ;		these mirror C64_PLUS / C64_MINUS in common-source/source/generated/c64tokens.inc.
@@ -1584,6 +1580,10 @@ _ENMaybeExponent:
 		cmp 	#ESTA_TokenPlus
 		beq 	_ENExponentSign
 		cmp 	#ESTA_TokenMinus
+		beq 	_ENExponentSign
+		cmp 	#"+"
+		beq 	_ENExponentSign
+		cmp 	#"-"
 		beq 	_ENExponentSign
 		bra 	_ENBadNumber
 ;
@@ -1807,8 +1807,12 @@ _ESTAExpSignState:
 		pla 								; sign or first exponent digit
 		cmp 	#ESTA_TokenMinus
 		beq 	_ESTAExpNegative
+		cmp 	#"-"
+		beq 	_ESTAExpNegative
 		cmp 	#ESTA_TokenPlus
 		beq 	_ESTAExpDigitsNext 			; a leading + changes nothing
+		cmp 	#"+"
+		beq 	_ESTAExpDigitsNext
 		jsr 	ESTAAddExponentDigit
 		bra 	_ESTAExpDigitsNext
 _ESTAExpNegative:

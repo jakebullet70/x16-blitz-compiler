@@ -20,11 +20,27 @@
 
 CommandDEF: 		
 		;
-		;		Skip to EOL.
+		;		Jump over the body. Pass one writes down where the body ends, as it does for a
+		;		GP.IF alternative, and pass two reads it. A DEF is not a structure, so the count
+		;		dead code removal compares is moved on as well.
 		;
-		lda 	#0 							; constant 0 (for GOTOZ)
-		jsr 	PushIntegerA
-		jsr 	CompileGotoEOL 				; compile skip over DEF
+		jsr 	BlockAltOpen
+		inc 	dcStartAlts
+		lda 	blockAlt
+		sta 	defEnd
+		lda 	blockAlt+1
+		sta 	defEnd+1
+		lda 	passNumber
+		bne 	_CDJump
+		lda 	#PCD_CMD_GOTO
+		jsr 	WriteCodeByte
+		jsr 	IfWritePlaceholder
+		bra 	_CDJumpDone
+_CDJump:
+		jsr 	BlockAltRead
+		lda 	#PCD_CMD_GOTO
+		jsr 	WriteBranchToAddress
+_CDJumpDone:
 		;
 		;	 	Check FN keyword
 		;
@@ -79,8 +95,11 @@ CommandDEF:
 		sec
 		jsr 	CDReadWriteVariable 		; A is now reset to its old value
 		.keyword PCD_RETURN 				; return as we'll call it from a subroutine
-		rts
-
+		lda 	defEnd 						; the jump over the body lands here
+		sta 	blockAlt
+		lda 	defEnd+1
+		sta 	blockAlt+1
+		jmp 	BlockAltHere
 
 _CDError:
 		.error_syntax
@@ -91,6 +110,9 @@ CDReadWriteVariable:
 		lda 	defType
 		jsr 	GetSetVariable
 		rts
+
+defEnd: 									; the alternative that holds where the body ends
+		.fill 	2
 		.send code
 
 		.section storage

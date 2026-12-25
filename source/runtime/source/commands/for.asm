@@ -101,12 +101,9 @@ _CFNoReuse:
 
 		bne 	_CFNoOptimise
 		;
-		;		A ZERO step must never take the optimised path. Two reasons: its increment loop
-		;		in next.asm propagates carry with "beq _CNOIncrement", and adding 0 to a 0 byte
-		;		leaves 0 -- so with a zero index it walks Y straight off the end of the 4-byte
-		;		variable, corrupting whatever follows. And the optimised exit test is a plain
+		;		A ZERO step must never take the optimised path. The optimised exit test is a plain
 		;		"terminal < value" magnitude check, which cannot express the exact-equality exit
-		;		that STEP 0 requires. Send it to the general path, which handles both.
+		;		that STEP 0 requires. The general path handles it.
 		;
 		ldy 	#7 							; step low byte (mantissa1..3 are already known zero)
 		lda 	(runtimeStackPtr),y

@@ -2480,19 +2480,36 @@ _CVNoSpace:
 
 CommandDATA:
 		jsr 	BufferClear 				; copy it to the buffer
+		stz 	dataInQuotes
 		jsr 	LookNextNonSpace
 _CTDataLoop:
 		jsr 	LookNext 					; reached EOL
 		beq 	_CTDataDone
-		;
+		cmp 	#'"'
+		beq 	_CTDataQuote
+		cmp 	#":" 						; a colon outside quotes ends the statement
+		bne 	_CTDataWrite
+		ldx 	dataInQuotes
+		beq 	_CTDataDone
+_CTDataWrite:
 		jsr 	BufferWrite 				; write and consume
 		jsr 	GetNext
 		bra 	_CTDataLoop
+_CTDataQuote:
+		tax 								; keep the quote
+		lda 	dataInQuotes
+		eor 	#1
+		sta 	dataInQuotes
+		txa
+		bra 	_CTDataWrite
 _CTDataDone:
 		lda 	#PCD_CMD_DATA 				; output command and buffer
 		jsr 	WriteCodeByte
 		jsr 	BufferOutput
 		rts		
+
+dataInQuotes: 								; 1 between an opening and a closing quote
+		.fill 	1
 
 		.send code
 
@@ -3901,11 +3918,27 @@ dcKeepKind: 								; the marker a spelling being matched is
 
 CommandDEF: 		
 		;
-		;		Skip to EOL.
+		;		Jump over the body. Pass one writes down where the body ends, as it does for a
+		;		GP.IF alternative, and pass two reads it. A DEF is not a structure, so the count
+		;		dead code removal compares is moved on as well.
 		;
-		lda 	#0 							; constant 0 (for GOTOZ)
-		jsr 	PushIntegerA
-		jsr 	CompileGotoEOL 				; compile skip over DEF
+		jsr 	BlockAltOpen
+		inc 	dcStartAlts
+		lda 	blockAlt
+		sta 	defEnd
+		lda 	blockAlt+1
+		sta 	defEnd+1
+		lda 	passNumber
+		bne 	_CDJump
+		lda 	#PCD_CMD_GOTO
+		jsr 	WriteCodeByte
+		jsr 	IfWritePlaceholder
+		bra 	_CDJumpDone
+_CDJump:
+		jsr 	BlockAltRead
+		lda 	#PCD_CMD_GOTO
+		jsr 	WriteBranchToAddress
+_CDJumpDone:
 		;
 		;	 	Check FN keyword
 		;
@@ -3960,8 +3993,11 @@ CommandDEF:
 		sec
 		jsr 	CDReadWriteVariable 		; A is now reset to its old value
 		.keyword PCD_RETURN 				; return as we'll call it from a subroutine
-		rts
-
+		lda 	defEnd 						; the jump over the body lands here
+		sta 	blockAlt
+		lda 	defEnd+1
+		sta 	blockAlt+1
+		jmp 	BlockAltHere
 
 _CDError:
 		.error_syntax
@@ -3972,6 +4008,9 @@ CDReadWriteVariable:
 		lda 	defType
 		jsr 	GetSetVariable
 		rts
+
+defEnd: 									; the alternative that holds where the body ends
+		.fill 	2
 		.send code
 
 		.section storage
@@ -4575,12 +4614,14 @@ _ECAGoLoop:
 ;
 ; ************************************************************************************************
 
+PrecedencePower = 5 						; the level of ^, which binds tighter than a leading -
+
 PrecedenceTable:
 		.byte 	3 					; '+'
 		.byte 	3 					; '-'
 		.byte 	4 					; '*'
 		.byte 	4 					; '/'
-		.byte 	5 					; '^'
+		.byte 	PrecedencePower 	; '^'
 		.byte 	1 					; 'and'
 		.byte 	0 					; 'or'
 		.byte 	2 					; '>'
@@ -15959,7 +16000,8 @@ SelectFirstCase: 							; $FF between a GP.SELECT and its first alternative
 ;				$[0-9A-F]* 		hexadecimal integer constant
 ;				%[0-1]* 		binary integer constant
 ;				".*?"			string constant
-;				- <Term> 		A negated term (must be integer/float)
+;				- <Term> 		A negated term (must be integer/float), with any ^ that follows
+;								it: -X^2 is -(X^2)
 ;				<Unary Token>	A unary function
 ;				(<expression>)	An expression.
 ;
@@ -16064,7 +16106,8 @@ _CTUnaryFunctions:
 		;		Negate a number
 		;	
 _CTNegation:
-		jsr 	CompileTerm 				; compile a term.
+		lda 	#PrecedencePower 			; compile a term and its powers.
+		jsr 	CompileExpressionAtA
 		pha
 		and 	#NSSTypeMask 				; if not an ifloat32 of some sort.
 		cmp 	#NSSIFloat

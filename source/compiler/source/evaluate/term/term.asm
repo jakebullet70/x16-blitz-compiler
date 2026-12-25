@@ -23,7 +23,8 @@
 ;				$[0-9A-F]* 		hexadecimal integer constant
 ;				%[0-1]* 		binary integer constant
 ;				".*?"			string constant
-;				- <Term> 		A negated term (must be integer/float)
+;				- <Term> 		A negated term (must be integer/float), with any ^ that follows
+;								it: -X^2 is -(X^2)
 ;				<Unary Token>	A unary function
 ;				(<expression>)	An expression.
 ;
@@ -128,7 +129,8 @@ _CTUnaryFunctions:
 		;		Negate a number
 		;	
 _CTNegation:
-		jsr 	CompileTerm 				; compile a term.
+		lda 	#PrecedencePower 			; compile a term and its powers.
+		jsr 	CompileExpressionAtA
 		pha
 		and 	#NSSTypeMask 				; if not an ifloat32 of some sort.
 		cmp 	#NSSIFloat

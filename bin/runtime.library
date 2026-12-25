@@ -2566,12 +2566,9 @@ _CFNoReuse:
 
 		bne 	_CFNoOptimise
 		;
-		;		A ZERO step must never take the optimised path. Two reasons: its increment loop
-		;		in next.asm propagates carry with "beq _CNOIncrement", and adding 0 to a 0 byte
-		;		leaves 0 -- so with a zero index it walks Y straight off the end of the 4-byte
-		;		variable, corrupting whatever follows. And the optimised exit test is a plain
+		;		A ZERO step must never take the optimised path. The optimised exit test is a plain
 		;		"terminal < value" magnitude check, which cannot express the exact-equality exit
-		;		that STEP 0 requires. Send it to the general path, which handles both.
+		;		that STEP 0 requires. The general path handles it.
 		;
 		ldy 	#7 							; step low byte (mantissa1..3 are already known zero)
 		lda 	(runtimeStackPtr),y
@@ -3724,6 +3721,10 @@ InputBumpNext:
 ;
 ;							Get a new line into the ReadBuffer
 ;
+;		A channel with nothing left to give ends the line, as Return does. When it gave nothing
+;		at all the line is an empty item in quotes. An empty line would not do: GetStringToBuffer
+;		reads on past one, and there is no next line to come.
+;
 ; ************************************************************************************************
 
 InputGetNewLine:
@@ -3735,25 +3736,44 @@ InputGetNewLine:
 		ldy 	#0 							; line position.
 _IGNLLoop:
 		jsr 	VectorGetCharacter 			; get a character
-		cmp 	#0
-		beq 	_IGNLLoop
+		pha
+		jsr 	InputChannelStatus
+		sta 	inputStatus
+		and 	#$82 						; no byte came. A card gives $C7 for it, a PC folder 0
+		bne 	_IGNLRanOut
+		pla
+		beq 	_IGNLNext 					; no key yet, or a zero byte, which is left out
 		cmp 	#$14 						; Backspace ?
 		beq 	_IGNBackspace
 		cmp 	#$0D 						; Return ?
 		beq 	_IGNExit
 		cpy 	#80 						; buffer full ?
-		beq 	_IGNLLoop
+		beq 	_IGNLNext
 		sta 	InputBuffer,y
 		iny
 		jsr 	IGNLEchoIfScreen
-		bra 	_IGNLLoop
+_IGNLNext:
+		lda 	inputStatus 				; the last byte of a file ends the line. Reading on would
+		and 	#$40 						; turn an ST of 64 into 66.
+		beq 	_IGNLLoop
+		bra 	_IGNExit
+
+_IGNLRanOut:
+		pla
+		cpy 	#0
+		bne 	_IGNExit
+		lda 	#'"'
+		sta 	InputBuffer
+		sta 	InputBuffer+1
+		ldy 	#2
+		bra 	_IGNExit
 
 _IGNBackspace:
 		cpy 	#0
-		beq 	_IGNLLoop
+		beq 	_IGNLNext
 		jsr 	IGNLEchoIfScreen
 		dey
-		bra 	_IGNLLoop
+		bra 	_IGNLNext
 _IGNExit:
 		jsr 	IGNLEchoIfScreen
 		lda 	#0 							; make ASCIIZ
@@ -3763,6 +3783,19 @@ _IGNExit:
 		plx
 		pla
 		rts		
+
+; ************************************************************************************************
+;
+;		The KERNAL status of the byte just read, in A. The keyboard has none, so it gives 0.
+;
+; ************************************************************************************************
+
+InputChannelStatus:
+		lda 	currentChannel
+		beq 	_ICSExit
+		jsr 	X16_READST
+_ICSExit:
+		rts
 
 ; ************************************************************************************************
 ;
@@ -3783,6 +3816,8 @@ _IGNLEExit:
 InputBuffer:
 		.fill 	81		
 InputBufferPos:
+		.fill 	1
+inputStatus: 								; the status of the byte InputGetNewLine read last
 		.fill 	1
 		.send storage
 
@@ -5378,7 +5413,8 @@ _CNOptimisedNext:
 		adc 	variableStartPage 			; point to variable page.
 		sta 	zTemp0+1
 		;
-		;		Increment it - we don't worry about carry out because the test is unsigned.
+		;		Add the step. The carry is all that goes on into the next byte. It never leaves the
+		;		top byte, because the index is a positive 31 bit integer and the step one byte.
 		;
 		ldy 	#7 							; STEP value
 		lda 	(runtimeStackPtr),y
@@ -5388,7 +5424,8 @@ _CNOIncrement:
 		iny
 		adc 	(zTemp0),y
 		sta 	(zTemp0),y
-		beq 	_CNOIncrement
+		lda 	#0
+		bcs 	_CNOIncrement
 		;
 		;		Point zTemp1 to the terminal value, easier access
 		;
@@ -8600,9 +8637,12 @@ _VMCSpaces:
 		cmp 	#" "
 		beq 	_VMCSpaces
 		pha 								; save first character (for the sign test)
-		cmp 	#"-"		 				; is it - ?
+		cmp 	#"+" 						; is it + or - ?
+		beq 	_VMCSign
+		cmp 	#"-"
 		bne 	_VMCStart
-		iny 								; skip over - if so.
+_VMCSign:
+		iny 								; skip over the sign.
 		;
 		;		Evaluation loop
 		;

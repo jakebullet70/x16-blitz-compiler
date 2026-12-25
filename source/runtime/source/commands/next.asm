@@ -173,7 +173,8 @@ _CNOptimisedNext:
 		adc 	variableStartPage 			; point to variable page.
 		sta 	zTemp0+1
 		;
-		;		Increment it - we don't worry about carry out because the test is unsigned.
+		;		Add the step. The carry is all that goes on into the next byte. It never leaves the
+		;		top byte, because the index is a positive 31 bit integer and the step one byte.
 		;
 		ldy 	#7 							; STEP value
 		lda 	(runtimeStackPtr),y
@@ -183,7 +184,8 @@ _CNOIncrement:
 		iny
 		adc 	(zTemp0),y
 		sta 	(zTemp0),y
-		beq 	_CNOIncrement
+		lda 	#0
+		bcs 	_CNOIncrement
 		;
 		;		Point zTemp1 to the terminal value, easier access
 		;
