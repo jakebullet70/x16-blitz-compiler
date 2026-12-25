@@ -22,6 +22,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 ## Build and toolchain
 - [Release 1.2.0 progress](release-1-2-0-progress.md) — done 2026-10-08, zip built; 0.9.114 was the last public release (1.0.0 and 1.1.0 went to testers), so RELEASE-NOTES.md runs from 0.9.114
 - [v1.2.1 release](release-1-2-1-progress.md) — runtime 134, seven fixes; three traps when staging: the tokeniser's build folder, line ends, Java
+- [FOR with a float start](for-loop-with-a-float-start.md) — FIXED in runtime 135, for 1.2.2; `FOR I=.5 TO 3` ran once
 - [One-line loop strings](one-line-loop-temporaries.md) — FIXED in runtime 135, for 1.2.2; the docs still name it as a known issue
 - [Release 1.1.0 state](release-1-1-0-state.md) — 1.1.0 zip (build 131) is with a tester since 2026-10-05, keep it; 1.2.0 zip built 2026-10-08; [USER-RUNS demos broken by Build 127](user-runs-demos-broken-by-build-127.md) — runtimes sit beside each sample; the tree is on build 131
 - [Tool home goes stale](tool-home-goes-stale.md) — sample builds run /GPC/GPC.BIN, which no commit refreshes; copy a new compiler there by hand; [Tool home layout deferred](tool-home-layout-deferred.md) — /GPC/ + /BASIC-SRC/ is next-version; research in docs/blitz/TOOL-HOME-LAYOUT.RESEARCH.md

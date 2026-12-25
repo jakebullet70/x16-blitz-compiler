@@ -2550,7 +2550,7 @@ _CFNoReuse:
 		ora 	(runtimeStackPtr),y
 		and 	#$80 						; only interested in sign bit.
 		;
-		dey 								; now the exponents.
+		ldy 	#4 							; now the exponents, the index's at offset 4.
 		ora 	(zTemp0),y
 		ldy 	#11
 		ora 	(runtimeStackPtr),y
