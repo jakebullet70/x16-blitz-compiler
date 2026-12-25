@@ -20,7 +20,7 @@
 
 NotTOS:	;; [not]
 		.entercmd
-		.floatinteger
+		.floatintegerdown 					; NOT -1.9 is NOT -2
 		stz 	NSMantissa2,x 				; chop down to 16 bit.
 		stz 	NSMantissa3,x
 

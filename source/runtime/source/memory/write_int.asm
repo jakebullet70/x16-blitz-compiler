@@ -25,7 +25,7 @@ WriteIntegerCommand:
 		.exitcmd
 
 WriteIntegerZTemp0Sub:
-		.floatinteger
+		.floatintegerdown 					; -1.9 is stored as -2, as in X16 BASIC
 		phy 								; start write
 		ldy 	#1
 		lda 	NSStatus,x 					; negate 2's comp if -ve

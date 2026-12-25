@@ -913,6 +913,8 @@ _FIPExit:
 ;
 ;							Make FPA into an integer, rounded down
 ;
+;		Works in its own stack entry. AND and OR call it with an operand in the entry above.
+;
 ; ************************************************************************************************
 
 FloatIntegerPartDown:
@@ -944,11 +946,13 @@ _FIPCheckDown:
 		beq 	_FIPCheckZero
 		bit 	NSStatus,x 					; +ve
 		bpl 	_FIPCheckZero 
-		inx 								; -ve so round *down*.
-		lda 	#1
-		jsr 	FloatSetByte
-		jsr 	FloatNegate
-		jsr 	FloatAdd
+		inc 	NSMantissa0,x 				; -ve so round *down*, one more in magnitude. A bit
+		bne 	_FIPExit 					; was shifted out, so the mantissa has room for it.
+		inc 	NSMantissa1,x
+		bne 	_FIPExit
+		inc 	NSMantissa2,x
+		bne 	_FIPExit
+		inc 	NSMantissa3,x
 _FIPCheckZero:
 		jsr 	FloatIsZero 				; avoid -0 problem
 		bne 	_FIPExit 					; set to zero if mantissa zero.		

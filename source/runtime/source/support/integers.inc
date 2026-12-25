@@ -22,6 +22,20 @@ floatinteger .macro
 		jsr 	FloatIntegerPart
 		.endm
 
+; ************************************************************************************************
+;
+;		The same, rounded down as INT does it: -1.9 gives -2. Exponent 0 is an integer already.
+;		Changes A.
+;
+; ************************************************************************************************
+
+floatintegerdown .macro
+		lda 	NSExponent,x
+		beq 	_FIDInteger
+		jsr 	FloatIntegerPartDown
+_FIDInteger:
+		.endm
+
 		.send code
 
 ; ************************************************************************************************

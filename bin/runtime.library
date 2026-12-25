@@ -135,6 +135,20 @@ floatinteger .macro
 		jsr 	FloatIntegerPart
 		.endm
 
+; ************************************************************************************************
+;
+;		The same, rounded down as INT does it: -1.9 gives -2. Exponent 0 is an integer already.
+;		Changes A.
+;
+; ************************************************************************************************
+
+floatintegerdown .macro
+		lda 	NSExponent,x
+		beq 	_FIDInteger
+		jsr 	FloatIntegerPartDown
+_FIDInteger:
+		.endm
+
 		.send code
 
 ; ************************************************************************************************
@@ -1007,7 +1021,7 @@ _AOCExit:
 
 ; ************************************************************************************************
 ;
-;		Truncate one operand to an integer and convert it to 16 bit two's complement, rejecting
+;		Round one operand down to an integer and convert it to 16 bit two's complement, rejecting
 ;		anything that will not fit. AND/OR are 16 bit operations here, as they are in stock X16
 ;		BASIC, but the old code reached GetInteger16Bit directly and that only ever touches
 ;		Mantissa0/1 -- Mantissa2/3 were left holding the top half of the operand and rode
@@ -1019,14 +1033,14 @@ _AOCExit:
 ;		Stock raises ?ILLEGAL QUANTITY ERROR for an operand outside -32768..32767 rather than
 ;		returning something, so range check instead of masking: measured against R49, 32767 and
 ;		-32768 are accepted, 32768, 65535, 65536, -32769 and 70000 are all rejected, and a
-;		fraction truncates (3.7 AND -1 = 3) in both. Checking has to happen on the MAGNITUDE,
-;		before the two's complement conversion -- afterwards -32768 and -40000 both leave a
-;		high byte with bit 7 set and are indistinguishable.
+;		fraction rounds down (3.7 AND -1 = 3, -1.9 AND -1 = -2) in both. Checking has to happen
+;		on the MAGNITUDE, before the two's complement conversion -- afterwards -32768 and -40000
+;		both leave a high byte with bit 7 set and are indistinguishable.
 ;
 ; ************************************************************************************************
 
 AndOrGet16:
-		.floatinteger 						; truncate toward zero first: the range is checked
+		.floatintegerdown 					; round down first: the range is checked
 											; against the integer part, as stock's is.
 		lda 	NSMantissa2,x 				; magnitude must fit in 16 bits at all.
 		ora 	NSMantissa3,x
@@ -5520,7 +5534,7 @@ CopyOffsetYToTOS:
 
 NotTOS:	;; [not]
 		.entercmd
-		.floatinteger
+		.floatintegerdown 					; NOT -1.9 is NOT -2
 		stz 	NSMantissa2,x 				; chop down to 16 bit.
 		stz 	NSMantissa3,x
 
@@ -9243,7 +9257,7 @@ WriteIntegerCommand:
 		.exitcmd
 
 WriteIntegerZTemp0Sub:
-		.floatinteger
+		.floatintegerdown 					; -1.9 is stored as -2, as in X16 BASIC
 		phy 								; start write
 		ldy 	#1
 		lda 	NSStatus,x 					; negate 2's comp if -ve
