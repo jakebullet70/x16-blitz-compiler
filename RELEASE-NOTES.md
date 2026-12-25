@@ -1,14 +1,45 @@
-# GPC 1.2.0 release notes
+# GPC 1.2.1 release notes
 
-GPC 1.2.0 follows 0.9.114, the last public release. Versions 1.0.0 and
-1.1.0 went to testers only, so these notes cover every change since 0.9.114.
+GPC 1.2.1 fixes seven bugs of 1.2.0. The keywords, the library and the
+samples are those of 1.2.0.
 
-- Download: `gpc-release-1.2.0.zip`.
+- Download: `gpc-release-1.2.1.zip`.
 - Target: X16 ROM R49.
-- Runtime: build 133.
+- Runtime: build 134.
 
 `README.md` covers using the compiler. `GPC-BASIC/GP-BASIC.md` is the
 manual for the language and the library.
+
+## Fixed in 1.2.1
+
+- A program that runs off its last line without `END` returns to BASIC. In
+  1.2.0 it printed its output and then crashed.
+- `FOR ... STEP n` runs the right number of times. In 1.2.0 a loop ran too
+  long when its index passed a multiple of 256 without landing on it.
+  `FOR I=0 TO 639 STEP 10` ran 269 times. It now runs 64 times.
+- `-X^2` is `-(X^2)`, as in X16 BASIC. `-3^2` gave 9.
+- The statements after `DEF FN` on a line are compiled. 1.2.0 left them out
+  without a message.
+- The statements after `DATA` on a line are compiled. 1.2.0 left them out
+  without a message.
+- `VAL`, `READ` and `INPUT` read a leading `+` and a signed exponent.
+  `VAL("+3")` gave 0 and `VAL("1E-2")` gave 1.
+- `INPUT#` past the end of a file, or on a file that does not exist, gives
+  `""` or 0, and `ST` tells why. In 1.2.0 the program hung.
+
+## Upgrading from 1.2.0
+
+- Replace every file from 1.2.0. The runtime and image files are now
+  `GPC.IMG.134.BIN`, `GP1.IMG.134.BIN`, `GPB.RT.134.BIN`,
+  `GPC.RT.134.BIN` and `GP1.RT.134.BIN`.
+- Recompile a program to give it the fixes.
+- A shared program compiled with 1.2.0 needs the runtime files of build 133.
+  Recompile it, or keep those files on the drive.
+- Look for lines with a statement after `DEF FN` or `DATA`. Those statements
+  now run.
+
+The sections below list the changes since 0.9.114, the last public release
+before 1.2.0. Versions 1.0.0 and 1.1.0 went to testers only.
 
 ## Highlights
 
@@ -27,7 +58,7 @@ manual for the language and the library.
 - GPC.HELP, the manual on the X16.
 - More room for code. The largest `LOW CODE`:
 
-  | Build | 0.9.114 | 1.2.0 |
+  | Build | 0.9.114 | 1.2.1 |
   | --- | --- | --- |
   | self-contained, `CORE` | 18,432 | 22,272 |
   | self-contained, `GPBASIC` | - | 20,736 |
@@ -45,8 +76,8 @@ manual for the language and the library.
 - The engine is `GPC.BIN`. It was `GPC.BLITZ.BIN`.
 - The compiler reads the source in two passes and writes the object
   straight to disk.
-- A self-contained compile copies its runtime from `GPC.IMG.133.BIN` and
-  `GP1.IMG.133.BIN`. Without them it stops with `NO RUNTIME IMAGE`.
+- A self-contained compile copies its runtime from `GPC.IMG.134.BIN` and
+  `GP1.IMG.134.BIN`. Without them it stops with `NO RUNTIME IMAGE`.
 - An input file that is not a tokenised BASIC PRG stops with
   `NOT A BASIC PRG FILE`. GPC.PRG checks the same at its prompt.
 - The engine scratches the last run's object and map before it compiles.
@@ -111,15 +142,15 @@ section 3 documents each one.
   slot's size. A `SPC(n)` line in a group declares an empty slot of n bytes,
   0 to 50.
 
-## Runtime, build 133
+## Runtime, build 134
 
-- A shared program loads one of two runtimes. `GPB.RT.133.BIN` holds the GP
-  handlers. `GPC.RT.133.BIN` holds the core only and leaves more room.
+- A shared program loads one of two runtimes. `GPB.RT.134.BIN` holds the GP
+  handlers. `GPC.RT.134.BIN` holds the core only and leaves more room.
 - Rarely used handlers run from bank 1. A shared program loads
-  `GP1.RT.133.BIN` beside its runtime. A self-contained program carries the
+  `GP1.RT.134.BIN` beside its runtime. A self-contained program carries the
   bank 1 code.
-- A missing runtime file is named on screen: `?RTB133`, `?RTC133` or
-  `?RT1133`.
+- A missing runtime file is named on screen: `?RTB134`, `?RTC134` or
+  `?RT1134`.
 - A runtime error inside a region prints the bank and the address, as in
   `$0C:AAF4`. GPC.ERR takes that form.
 - A program loaded by `LOAD` from a compiled program starts with every
@@ -216,8 +247,8 @@ A program `#INCLUDE`s the modules it uses, and pays only for those.
 
 ## Tools
 
-- GPC.PRG is a shared GP.BASIC program. It needs `GPB.RT.133.BIN` and
-  `GP1.RT.133.BIN` beside it.
+- GPC.PRG is a shared GP.BASIC program. It needs `GPB.RT.134.BIN` and
+  `GP1.RT.134.BIN` beside it.
 - GPC.HELP is the manual on the X16: `GPC.HELP.PRG`, `GPC.HELP.OVL` and
   `HELP-TXT/`. It has 76 topics and a page for each library module. An
   example program opens from the index in syntax colour.
@@ -248,9 +279,9 @@ Every sample carries its runtime and runs from its own folder, under
 - Replace every file from 0.9.114. `GPC.BLITZ.BIN` is now `GPC.BIN`. A
   script that loads the engine by name needs the new name. `GPC.INPUT`
   keeps its first four lines as they were.
-- Copy the runtime files with the compiler: `GPC.IMG.133.BIN`,
-  `GP1.IMG.133.BIN`, `GPB.RT.133.BIN`, `GPC.RT.133.BIN` and
-  `GP1.RT.133.BIN`.
+- Copy the runtime files with the compiler: `GPC.IMG.134.BIN`,
+  `GP1.IMG.134.BIN`, `GPB.RT.134.BIN`, `GPC.RT.134.BIN` and
+  `GP1.RT.134.BIN`.
 - Recompile every shared program. A 0.9.114 shared program needs the
   runtime from 0.9.114. Self-contained programs carry their runtime and keep
   running.
@@ -276,6 +307,21 @@ Every sample carries its runtime and runs from its own folder, under
   BASLOAD-GPC. Under ROM BASLOAD, `{N%}`, `{N$}`, `{N()}` and `{N%()}` stop
   the compile with `UNKNOWN VARIABLE IN {}`. A plain `{N}` works under
   either.
+- A loop on one line that builds long strings can hang. With 100 characters
+  in `A$`, `FOR I=1 TO 200:B$=LEFT$(A$,90)+STR$(I):NEXT` never ends. Put
+  `FOR`, the body and `NEXT` on lines of their own.
+- A function used above its `DEF FN` stops the compile with `BAD VALUE`. Put
+  each `DEF FN` on a line above the first line that uses the function.
+- `=`, `<` and `>` can take two near numbers from about 1,000,000 up as
+  equal. With `A=1E9`, `A=A+1` is true and `A<A+1` is false. Compare the
+  difference with 0, as in `(A-B)=0`, which is exact.
+- A `FOR` loop with a whole start, end and step ends early when its body
+  sets the index to a number with a fraction. Write such a loop with `IF`
+  and `GOTO`.
+- A number stored in a `%` variable loses its fraction. `A%=-1.9` gives -1,
+  where X16 BASIC rounds down to -2. Write `A%=INT(-1.9)`.
+- Past the end of a file, `INPUT#` gives `""` or 0. X16 BASIC keeps the old
+  value of the variable. Read `ST` after each `INPUT#`.
 
 ## Licence
 
