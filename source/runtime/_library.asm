@@ -1967,6 +1967,9 @@ _SCRoom:
 		rts
 
 _SCNoMemory:
+		pla 								; drop the return address, uncovering the Y that
+		pla 								; WriteStringZTemp0Sub saved. The error report prints
+		ply 								; codePtr+Y.
 		.error_memory
 
 		.send code
@@ -2130,11 +2133,13 @@ ArraySlot:
 ; ************************************************************************************************
 ;
 ;		Create the array of the slot zTemp0 in free memory. zTemp2 = number of dimensions, X = the
-;		last of them on the stack, Y after <slot>. Returns X = the first dimension.
+;		last of them on the stack, Y after <slot>. Returns X = the first dimension. OUT OF MEMORY
+;		is raised with the Y of entry, so the address in the message is the DIM's.
 ;
 ; ************************************************************************************************
 
 DIMArray:
+		sty 	dimCodeY
 		dey
 		dey
 		lda 	(codePtr),y 				; the opcode has the type in bits 5 and 4
@@ -2332,12 +2337,15 @@ DIMWriteByte:
 _DIMWBSkip:
 		rts
 _DIMWBMemory:
+		ldy 	dimCodeY 					; the error report prints codePtr+Y
 		.error_memory
 		
 		.send 	code
 
 		.section storage
 dimType:									; type bits being checked for.
+		.fill 	1
+dimCodeY: 									; Y on entry to DIMArray
 		.fill 	1
 		.send storage		
 
@@ -4177,6 +4185,7 @@ _Result:
 	.send banked
 	.section code
 MapRangeError:
+	ply
 	.error_range
 DivZeroError:
 	.error_divzero
@@ -6050,21 +6059,20 @@ PrintString: ;; [print.s]
 		sta 	zTemp0+1
 		dex 								; drop
 		phx
-		phy
 		lda 	(zTemp0) 					; X = count
 		tax
-		ldy 	#1 							; Y = position
-_PSLoop:
-		cpx 	#0 							; complete ?
 		beq 	_PSExit
-		dex 								; dec count
-		lda 	(zTemp0),y 					; print char and bump
+_PSLoop:
+		inc 	zTemp0 						; bump and print char. Y stays the instruction pointer,
+		bne 	_PSNoCarry 					; which an error in the channel reports.
+		inc 	zTemp0+1
+_PSNoCarry:
+		lda 	(zTemp0)
 		jsr 	VectorPrintCharacter
-		iny
-		bra 	_PSLoop
+		dex 								; dec count
+		bne 	_PSLoop
 
 _PSExit:
-		ply
 		plx
 		.exitcmd
 
@@ -6304,6 +6312,9 @@ _RBNotQuote:								; dataRemaining, so the *next* READ found garbage
 		rts 								; and hit OUT OF DATA (every quoted-DATA program).
 
 _RBError:
+		pla 								; drop the return address, uncovering the Y that READ
+		pla 								; saved. The error report prints codePtr+Y.
+		ply
 		.error_data
 
 GetBumpNext:
@@ -7945,6 +7956,8 @@ _SMIsOkay:									; zTemp1 is start offset, zTemp2 is end.
 		lda 	zTemp1+1 					
 		sbc 	zTemp1
 		beq 	_SSReturnNull 				; if size = 0 then return empty string.
+		ply 								; the instruction pointer, which OUT OF MEMORY reports
+		phy
 		jsr 	StringAllocTemp 			; zsTemp & mantissa = the new string.
 		;
 		ldy 	zTemp1 						; start
@@ -9485,6 +9498,7 @@ XCheckStop:
 		beq 	_XCSStop
 		rts
 _XCSStop:
+		iny 								; Y is on the next command, and the report steps back one
 		.error_break
 
 		.send code

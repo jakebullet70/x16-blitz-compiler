@@ -103,6 +103,9 @@ _RBNotQuote:								; dataRemaining, so the *next* READ found garbage
 		rts 								; and hit OUT OF DATA (every quoted-DATA program).
 
 _RBError:
+		pla 								; drop the return address, uncovering the Y that READ
+		pla 								; saved. The error report prints codePtr+Y.
+		ply
 		.error_data
 
 GetBumpNext:

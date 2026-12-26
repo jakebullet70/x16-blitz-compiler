@@ -278,15 +278,25 @@ Two decisions to take at the keyboard:
 
 ## Bugs
 
-### OUT OF MEMORY in a DIM gives a wrong address -- OPEN, raised 2026-12-26
+### Errors X16 BASIC raises and GPC does not -- OPEN, raised 2026-12-26
 
-A `DIM` that does not fit stops with `OUT OF MEMORY`, and the address after the `@` is not that of the
-`DIM`. A program that fails on its first lines prints `@ $0004` in build 137 and `@ $0000` in build 138.
-`GPC.ERR` can then name another line.
+GPC runs on past each of these. Measured on R49 with one program each.
 
-`RuntimeErrorHandler` takes the address from `codePtr` plus Y. `DIMWriteByte`
-(`source/runtime/source/commands/dim.asm`) raises the error while Y holds the number of index levels.
-`CommandXDIM` and `_ACCreate` save the real Y on the stack, not in a variable.
+| statement | X16 BASIC |
+|---|---|
+| `X$=CHR$(300)` | `?ILLEGAL QUANTITY ERROR` |
+| `Z=NOT 70000` | `?ILLEGAL QUANTITY ERROR` |
+| `Z=EXP(999)` | `?OVERFLOW ERROR` |
+| `READ A` with `DATA ABC` | `?SYNTAX ERROR` in the `DATA` line |
+| `INPUT#5,X$`, `GET#5,X$` and `CMD 5` with channel 5 not open | `?FILE NOT OPEN ERROR` |
+
+### An error names the wrong line -- FIXED 2026-12-26, raised 2026-12-26
+
+Nine kinds of statement raised an error while Y was not the instruction pointer, so the address after the `@` was
+not theirs and `GPC.ERR` could name another line. `OUT OF MEMORY` in a `DIM` was the first one found.
+Runtime build 139 gives each of them the address of its own statement.
+
+`docs/memory/error-address-is-codeptr-plus-y.md` has the list and the test.
 
 ### An array used while its DIM has not run -- FIXED 2026-12-26, raised 2026-12-26
 

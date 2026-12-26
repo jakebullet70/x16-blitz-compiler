@@ -124,7 +124,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [Object file must fit under the runtime](object-file-must-fit-under-the-runtime.md) — regions were invisible to the fit check
 - [Wildcard scratch eats the source](wildcard-scratch-eats-the-source.md) — S0:NAME.B* matches NAME.BASL
 - [One NAME.OVL holds every region](region-overlay-ovl-file.md) — BUILT; banks 2-255, 127 regions, read through ACPTR
-- [Banked error address can't be placed](banked-error-address-unplaceable.md) — FIXED in runtime build 128: a region error prints `$bb:AAAA`
+- [Banked error address can't be placed](banked-error-address-unplaceable.md) — FIXED in runtime build 128: a region error prints `$bb:AAAA`; [Error address is codePtr + Y](error-address-is-codeptr-plus-y.md) — FIXED in build 139: restore Y before `.error_`
 - [Object writer: regions vs low code](object-writer-regions-vs-low-code.md) — the streamer pads forward 65,535 bytes unchecked
 - [Overlay inside the PRG: research](overlay-in-prg-research.md) — option D decided: one PRG up to 39,679, PRG + .OVL above; LOAD must never print ?OUT OF MEMORY
 - [A second region for the utilities](second-region-for-the-utilities.md) — BUILT; a BANK statement is the only disqualifier; a GOTO across is refused

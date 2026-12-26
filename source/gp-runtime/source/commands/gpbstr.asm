@@ -72,6 +72,7 @@
 
 UnaryGPBStr: ;; [!gp.bstr]
 		.entercmd
+		jsr 	StringInitialise 			; OUT OF MEMORY here, while Y and the bank are the caller's
 		phy
 		jsr 	GPBStrRecord 				; the text bank selected, and the length byte in zTemp1
 		;

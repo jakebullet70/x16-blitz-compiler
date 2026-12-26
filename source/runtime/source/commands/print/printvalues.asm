@@ -78,21 +78,20 @@ PrintString: ;; [print.s]
 		sta 	zTemp0+1
 		dex 								; drop
 		phx
-		phy
 		lda 	(zTemp0) 					; X = count
 		tax
-		ldy 	#1 							; Y = position
-_PSLoop:
-		cpx 	#0 							; complete ?
 		beq 	_PSExit
-		dex 								; dec count
-		lda 	(zTemp0),y 					; print char and bump
+_PSLoop:
+		inc 	zTemp0 						; bump and print char. Y stays the instruction pointer,
+		bne 	_PSNoCarry 					; which an error in the channel reports.
+		inc 	zTemp0+1
+_PSNoCarry:
+		lda 	(zTemp0)
 		jsr 	VectorPrintCharacter
-		iny
-		bra 	_PSLoop
+		dex 								; dec count
+		bne 	_PSLoop
 
 _PSExit:
-		ply
 		plx
 		.exitcmd
 

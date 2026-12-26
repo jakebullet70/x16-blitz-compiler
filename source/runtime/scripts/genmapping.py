@@ -70,6 +70,7 @@ for m in mappings:
 	if m[0] == "sqr":
 		print("\t.section code")
 		print("MapRangeError:")
+		print("\tply")
 		print("\t.error_range")
 		print("DivZeroError:")
 		print("\t.error_divzero")

@@ -114,6 +114,7 @@ _Result:
 	.send banked
 	.section code
 MapRangeError:
+	ply
 	.error_range
 DivZeroError:
 	.error_divzero

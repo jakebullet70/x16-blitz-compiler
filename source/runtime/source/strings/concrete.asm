@@ -140,6 +140,9 @@ _SCRoom:
 		rts
 
 _SCNoMemory:
+		pla 								; drop the return address, uncovering the Y that
+		pla 								; WriteStringZTemp0Sub saved. The error report prints
+		ply 								; codePtr+Y.
 		.error_memory
 
 		.send code

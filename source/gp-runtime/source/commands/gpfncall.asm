@@ -82,6 +82,8 @@ CommandXFnSave: ;; [.fnsave]
 		pla
 		sta 	fnSaveIndex
 _CXSLoop:
+		ply 								; the instruction pointer, which OUT OF MEMORY reports
+		phy
 		ldx 	fnSaveIndex
 		bmi 	_CXSBase 					; $FF is an empty stack, and the usual case
 		jsr 	FnPushSlot

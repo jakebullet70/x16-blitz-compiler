@@ -463,6 +463,7 @@ UnaryGPArrPtr: ;; [!gp.arrptr]
 
 UnaryGPBStr: ;; [!gp.bstr]
 		.entercmd
+		jsr 	StringInitialise 			; OUT OF MEMORY here, while Y and the bank are the caller's
 		phy
 		jsr 	GPBStrRecord 				; the text bank selected, and the length byte in zTemp1
 		;
@@ -1345,6 +1346,8 @@ CommandXFnSave: ;; [.fnsave]
 		pla
 		sta 	fnSaveIndex
 _CXSLoop:
+		ply 								; the instruction pointer, which OUT OF MEMORY reports
+		phy
 		ldx 	fnSaveIndex
 		bmi 	_CXSBase 					; $FF is an empty stack, and the usual case
 		jsr 	FnPushSlot

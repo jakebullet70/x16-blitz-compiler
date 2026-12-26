@@ -60,11 +60,13 @@ ArraySlot:
 ; ************************************************************************************************
 ;
 ;		Create the array of the slot zTemp0 in free memory. zTemp2 = number of dimensions, X = the
-;		last of them on the stack, Y after <slot>. Returns X = the first dimension.
+;		last of them on the stack, Y after <slot>. Returns X = the first dimension. OUT OF MEMORY
+;		is raised with the Y of entry, so the address in the message is the DIM's.
 ;
 ; ************************************************************************************************
 
 DIMArray:
+		sty 	dimCodeY
 		dey
 		dey
 		lda 	(codePtr),y 				; the opcode has the type in bits 5 and 4
@@ -262,12 +264,15 @@ DIMWriteByte:
 _DIMWBSkip:
 		rts
 _DIMWBMemory:
+		ldy 	dimCodeY 					; the error report prints codePtr+Y
 		.error_memory
 		
 		.send 	code
 
 		.section storage
 dimType:									; type bits being checked for.
+		.fill 	1
+dimCodeY: 									; Y on entry to DIMArray
 		.fill 	1
 		.send storage		
 

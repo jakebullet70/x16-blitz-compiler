@@ -23,6 +23,7 @@ XCheckStop:
 		beq 	_XCSStop
 		rts
 _XCSStop:
+		iny 								; Y is on the next command, and the report steps back one
 		.error_break
 
 		.send code

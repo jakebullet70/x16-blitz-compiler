@@ -118,6 +118,8 @@ _SMIsOkay:									; zTemp1 is start offset, zTemp2 is end.
 		lda 	zTemp1+1 					
 		sbc 	zTemp1
 		beq 	_SSReturnNull 				; if size = 0 then return empty string.
+		ply 								; the instruction pointer, which OUT OF MEMORY reports
+		phy
 		jsr 	StringAllocTemp 			; zsTemp & mantissa = the new string.
 		;
 		ldy 	zTemp1 						; start
