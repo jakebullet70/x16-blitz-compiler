@@ -1,6 +1,6 @@
 ---
 name: for-index-changed-in-the-body
-description: "FIXED in runtime build 136, not released: a FOR loop went wrong when its body stored a fraction, a negative number or a divided number in the index"
+description: "FIXED in runtime build 136, for 1.2.3: a FOR loop went wrong when its body stored a fraction, a negative number or a divided number in the index"
 metadata:
   type: project
 ---
@@ -21,7 +21,4 @@ pointer, which pays for most of the check. An empty loop is about 1% slower. `Z=
 with the embedded and the shared runtime. It was 19. `I=I*1.1` and `I=I^1` differ in the last digit of
 the float. `I=4294967295` in the body still wraps to 0.
 
-**To do at the next release:** take the `FOR` index line out of the known issues in README.md, and add
-the fix to RELEASE-NOTES.md.
-
-See [[for-loop-with-a-float-start]], [[negative-fractions-round-down]] and [[gpc-for-step0-semantics]].
+See [[release-1-2-3-progress]], [[for-loop-with-a-float-start]], [[negative-fractions-round-down]] and [[gpc-for-step0-semantics]].

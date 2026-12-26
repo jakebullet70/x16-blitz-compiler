@@ -1,6 +1,6 @@
 ---
 name: negative-fractions-round-down
-description: "FIXED in runtime build 136, not released: A%=-1.9 gave -1, and AND, OR and NOT cut a negative fraction the same way; X16 BASIC rounds down to -2"
+description: "FIXED in runtime build 136, for 1.2.3: A%=-1.9 gave -1, and AND, OR and NOT cut a negative fraction the same way; X16 BASIC rounds down to -2"
 metadata:
   type: project
 ---
@@ -26,7 +26,4 @@ whole number.
 **Still cut toward zero:** array indices, coordinates, `POKE` values and the other arguments, which go
 through `floatinteger`. `MOD` cuts too and is not compared with ROM BASIC.
 
-**To do at the next release:** take the `A%=-1.9` line out of the known issues in README.md, and add the
-fix to RELEASE-NOTES.md.
-
-See [[release-1-2-2-progress]], [[float-compare-slack]] and [[blitz-x16-basic-conformance]].
+See [[release-1-2-3-progress]], [[release-1-2-2-progress]], [[float-compare-slack]] and [[blitz-x16-basic-conformance]].

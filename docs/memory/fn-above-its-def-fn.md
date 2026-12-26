@@ -1,6 +1,6 @@
 ---
 name: fn-above-its-def-fn
-description: "FIXED in the compiler, not released: FN on a line above its DEF FN, and a second DEF FN of one name; both stop at a bank border"
+description: "FIXED in the compiler, for 1.2.3: FN on a line above its DEF FN, and a second DEF FN of one name; both stop at a bank border"
 metadata:
   type: project
 ---
@@ -46,7 +46,4 @@ shared runtime. The other three:
 Of 20 more programs with a repeated `DEF FN`, 19 print the same. The other one uses `FNA%(`, which GPC
 takes and ROM BASIC refuses.
 
-**To do at the next release:** in the known issues of README.md, replace the `DEF FN` line with the two
-limits on banks, and add both fixes to RELEASE-NOTES.md.
-
-See [[two-pass-compiler]], [[compiler-emitted-bank-switch]] and [[gp-defproc-one-line-calls]].
+See [[release-1-2-3-progress]], [[two-pass-compiler]], [[compiler-emitted-bank-switch]] and [[gp-defproc-one-line-calls]].

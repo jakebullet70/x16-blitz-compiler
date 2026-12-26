@@ -22,12 +22,13 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 ## Build and toolchain
 - [Release 1.2.0 progress](release-1-2-0-progress.md) — done 2026-10-08, zip built; 0.9.114 was the last public release (1.0.0 and 1.1.0 went to testers), so RELEASE-NOTES.md runs from 0.9.114
 - [v1.2.1 release](release-1-2-1-progress.md) — runtime 134, seven fixes; three traps when staging: the tokeniser's build folder, line ends, Java
+- [v1.2.3 release](release-1-2-3-progress.md) — runtime 136, four fixes; zip built 2026-12-25, tag V1.2.3
 - [v1.2.2 release](release-1-2-2-progress.md) — runtime 135, three fixes; published 2026-12-25
 - [Float compare slack](float-compare-slack.md) — 4 bits below 2^28, exact above, since runtime 135
 - [FOR with a float start](for-loop-with-a-float-start.md) — FIXED in runtime 135, for 1.2.2; `FOR I=.5 TO 3` ran once
-- [Negative fractions round down](negative-fractions-round-down.md) — FIXED in runtime 136, not released; `A%=-1.9` gave -1, `AND`/`OR`/`NOT` too
-- [FOR index changed in the body](for-index-changed-in-the-body.md) — FIXED in runtime 136, not released; a fraction ended the loop, a negative number counted down
-- [FN above its DEF FN, and a second DEF FN](fn-above-its-def-fn.md) — FIXED in the compiler, not released; the calls go through five table entries; both stop at a bank border
+- [Negative fractions round down](negative-fractions-round-down.md) — FIXED in runtime 136, for 1.2.3; `A%=-1.9` gave -1, `AND`/`OR`/`NOT` too
+- [FOR index changed in the body](for-index-changed-in-the-body.md) — FIXED in runtime 136, for 1.2.3; a fraction ended the loop, a negative number counted down
+- [FN above its DEF FN, and a second DEF FN](fn-above-its-def-fn.md) — FIXED in the compiler, for 1.2.3; the calls go through five table entries; both stop at a bank border
 - [One-line loop strings](one-line-loop-temporaries.md) — FIXED in runtime 135, for 1.2.2
 - [Release 1.1.0 state](release-1-1-0-state.md) — 1.1.0 zip (build 131) is with a tester since 2026-10-05, keep it; 1.2.0 zip built 2026-10-08; [USER-RUNS demos broken by Build 127](user-runs-demos-broken-by-build-127.md) — runtimes sit beside each sample; the tree is on build 131
 - [Tool home goes stale](tool-home-goes-stale.md) — sample builds run /GPC/GPC.BIN, which no commit refreshes; copy a new compiler there by hand; [Tool home layout deferred](tool-home-layout-deferred.md) — /GPC/ + /BASIC-SRC/ is next-version; research in docs/blitz/TOOL-HOME-LAYOUT.RESEARCH.md
