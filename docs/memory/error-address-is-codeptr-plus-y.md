@@ -21,7 +21,7 @@ line by chance.
 | `GP.FN` nested too deep | `OUT OF MEMORY` | `gpfncall.asm` | `ply`, `phy` for each slot |
 | `READ` | `OUT OF DATA` | `commands/read.asm` | `_RBError` pulls Y |
 | `^` | `OUT OF RANGE` | `scripts/genmapping.py` | `MapRangeError` pulls Y |
-| `PRINT#` of a string to a channel that is not open | `INPUT/OUTPUT ERROR` | `print/printvalues.asm` | the loop moves `zTemp0` and leaves Y alone |
+| `PRINT` of a string after `CMD` to a channel that is not open | `INPUT/OUTPUT ERROR` | `print/printvalues.asm` | the loop moves `zTemp0` and leaves Y alone |
 | Ctrl+C at the start of a line | `BREAK PRESSED` | `x16_checkstop.asm` | `iny` |
 
 - `GP.BSTR` inside a `GP.BANKED` region printed the bank of the text, `$06:`, for that of the region, `$05:`.

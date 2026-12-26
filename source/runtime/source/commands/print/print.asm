@@ -30,6 +30,11 @@ GetChannel: ;; [getchannel]
 ;		one ends with the channel released, as PRINT# and INPUT# do in ROM BASIC. A disk command
 ;		runs when its channel is released, not when its last character arrives.
 ;
+;		In front of the statement the file has to be open: a read from a file that is not open
+;		takes its bytes from the keyboard. X is 0 there, because the channel to go back to is on
+;		the float stack. After the statement, and in CMD, X is $FF and there is no check. LKUPLA
+;		clears ST, and the program reads ST after the statement.
+;
 SetChannel: ;; [setchannel]
 		.entercmd
 		jsr 	FloatIntegerPart
@@ -41,6 +46,17 @@ SetChannel: ;; [setchannel]
 		jsr 	X16_CLRCHN
 		ply
 		plx
+		bmi 	_SCExit
+		lda 	currentChannel
+		beq 	_SCExit 					; the keyboard and the screen
+		phx
+		phy
+		jsr 	X16_LKUPLA 					; carry set: not open
+		ply
+		plx
+		bcc 	_SCExit
+		.error_channel
+_SCExit:
 		.exitcmd
 
 SetDefaultChannel:

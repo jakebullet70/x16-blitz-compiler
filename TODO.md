@@ -280,7 +280,8 @@ Two decisions to take at the keyboard:
 
 ### Errors X16 BASIC raises and GPC does not -- OPEN, raised 2026-12-26
 
-GPC runs on past each of these. Measured on R49 with one program each.
+GPC runs on past each of these. Measured on R49 with one program each. `CMD 5` with channel 5 not open does stop
+in GPC, but at the next `PRINT` and with that line's address.
 
 | statement | X16 BASIC |
 |---|---|
@@ -288,7 +289,25 @@ GPC runs on past each of these. Measured on R49 with one program each.
 | `Z=NOT 70000` | `?ILLEGAL QUANTITY ERROR` |
 | `Z=EXP(999)` | `?OVERFLOW ERROR` |
 | `READ A` with `DATA ABC` | `?SYNTAX ERROR` in the `DATA` line |
-| `INPUT#5,X$`, `GET#5,X$` and `CMD 5` with channel 5 not open | `?FILE NOT OPEN ERROR` |
+| `CMD 5` with channel 5 not open | `?FILE NOT OPEN ERROR` |
+
+### `PRINT#5` with nothing after it is a syntax error -- OPEN, raised 2026-12-26
+
+X16 BASIC writes an empty line to the file. GPC reports `1 STATEMENT NOT COMPILED`, and the program stops there
+with `SYNTAX ERROR`. `ChannelPrefix` in `genexec.asm` asks for a comma after every channel. `PRINT#5,` does the
+same as X16 BASIC's `PRINT#5`.
+
+### `GET#` from the keyboard device waits for a line -- OPEN, raised 2026-12-26
+
+`OPEN 1,0:GET#1,X$` gives an empty string in X16 BASIC when no key is waiting. GPC reads the channel with `CHRIN`,
+which waits until a line is typed.
+
+### Reading a file that is not open waits for the keyboard -- FIXED 2026-12-26, raised 2026-12-26
+
+`INPUT#`, `GET#`, `LINPUT#` and `BINPUT#` on a file that was never opened, or that is closed, read the keyboard,
+so the program stood still. Runtime build 140 stops with `INPUT/OUTPUT ERROR` and the address of the statement.
+
+`docs/memory/read-from-a-closed-file-waits-for-the-keyboard.md` has the details.
 
 ### An error names the wrong line -- FIXED 2026-12-26, raised 2026-12-26
 
