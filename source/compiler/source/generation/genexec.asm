@@ -234,6 +234,9 @@ GEXCompileExpression:
 ;
 ;									Channel Prefix code.
 ;
+;		The comma is left out when the statement ends at the channel: PRINT#5 prints an empty
+;		line. The other statements want a variable, and give the syntax error themselves.
+;
 ; ************************************************************************************************
 
 ChannelPrefix:
@@ -243,7 +246,12 @@ ChannelPrefix:
 		and 	#NSSTypeMask
 		cmp 	#NSSIFloat
 		bne 	_CPXType
+		jsr 	LookNextNonSpace 			; no , when the statement ends here
+		beq 	_CPXSet
+		cmp 	#":"
+		beq 	_CPXSet
 		jsr 	CheckNextComma 				; check , follows.
+_CPXSet:
 		lda 	#PCD_SETCHANNEL				; set channel
 		jsr 	WriteCodeByte
 		clc

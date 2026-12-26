@@ -37,8 +37,8 @@ its size. In jiffies, build 139 and 140:
 **The trap in the test:** an emulator that gets its commands as typed text feeds the read, and the program
 goes on as if nothing were wrong. Start the program with `-prg C.PRG -run` and type nothing.
 
-**Still open, in `TODO.md`:** `PRINT#5` with nothing after it is a syntax error in GPC, and `GET#` on a file
-opened on device 0 waits for a typed line.
+**Still open, in `TODO.md`:** `GET#` on a file opened on device 0 waits for a typed line, and `CMD 5` with
+nothing after it sends no empty line.
 
 Related: [[file-io-error-in-gpdo-key-loop]], [[error-address-is-codeptr-plus-y]],
 [[print-and-screen-drop-the-input-channel]].
