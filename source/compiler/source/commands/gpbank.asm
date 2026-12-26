@@ -1253,8 +1253,8 @@ _CBGInside:
 ;		refuses it before anything is written. That covers a GOTO from one region into another
 ;		as well, which GPBankMakeOffset used to catch only in pass two.
 ;
-;		THE COMPILER'S OWN GOTOs NEVER COME HERE: the two bridges round a region and the jump
-;		to the implicit-DIM prologue go straight to WriteBranchTo. So falling into a region from
+;		THE COMPILER'S OWN GOTOs NEVER COME HERE: the two bridges round a region go straight to
+;		WriteBranchTo. So falling into a region from
 ;		the line above it is not caught -- it goes through the entry bridge -- and neither is a
 ;		false IF on that line, whose .gotoz lands on the GP.BANKED line.
 ;

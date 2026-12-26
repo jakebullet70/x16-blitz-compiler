@@ -51,7 +51,7 @@ END 			T N
 #		vectored via its ;; [!CLR] marker -- this command-table line, emitting the shifted CLR
 #		token, was the only missing piece. Token only, no operands, like RETURN/STOP/END.
 #
-CLR 			T X:CommandClrCompile N
+CLR 			T N
 #
 #		GP.BASIC counted loop -- GP.DO <count> ... GP.LOOP, modelled on prog8's "repeat" and
 #		named after CBM BASIC 7.0's DO/LOOP. Both are pure table entries: no compiler routine

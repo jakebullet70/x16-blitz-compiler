@@ -206,18 +206,14 @@ NotUnaryCompile:
 
 ; ************************************************************************************************
 ;
-;		AN ARRAY, written with EMPTY parentheses -- GP.ARRPTR(A$()). Pushes the array's BASE
-;		address and nothing else.
+;		AN ARRAY, written with EMPTY parentheses -- GP.ARRPTR(A$()). Pushes the offset of
+;		element zero: 0 ARRAY1 <slot>. ARRAY1 dimensions the array when that has not been done, and
+;		stops on an array of two or more dimensions.
 ;
 ;		The parentheses are required and are not decoration: in BASIC A$ and A$() are different
 ;		variables, so accepting the bare name would find the SCALAR and silently hand back the
 ;		wrong thing. ExtractVariableName already sets NSSArray when it sees the "(" and consumes
 ;		it, so all that is left here is to insist on the ")".
-;
-;		Deliberately does NOT emit PCD_ARRAY1 -- that is the keyword that turns a base address
-;		plus subscripts into an ELEMENT address, and the whole point here is to hand the runtime
-;		the array itself. Pushing the base is the same idiom GetReferenceTerm uses just before it
-;		emits that keyword: pretend the slot is an int16 and read it.
 ;
 ;		THE ELEMENT TYPE IS NOT CHECKED, and that is deliberate: GP.ARRPTR wants the address of a
 ;		float array just as much as a string one. There was a StringArrayCompile beside this, the
@@ -242,11 +238,18 @@ AnyArrayCompile:
 		plx
 		ply
 		;
+		phx 								; type bits. An error resets the stack.
 		jsr 	FindVariable 				; CS: exists, YX = its slot. CC: never mentioned.
 		bcc 	SACFail
-		lda 	#NSSIFloat+NSSIInt16 		; read the slot as an int16, which pushes the array's
-		clc 								; base address without indexing into it
-		jsr 	GetSetVariable
+		phx
+		phy
+		lda 	#0 							; the address of element 0. The runtime dimensions the array
+		jsr 	PushIntegerA 				; when that has not been done.
+		.keyword PCD_ARRAY1
+		ply
+		plx
+		pla
+		jsr 	WriteArraySlot
 		clc
 		rts
 

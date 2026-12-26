@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-02T08:27:52.926Z
 ---
 
-**Re-measured 2026-12-26, build 137: 79 bytes left under `GPBase $3100`.**
+**Re-measured 2026-12-26, build 138: 51 bytes left under `GPBase $3100`.** Build 137 had 79.
 
 **Re-measured 2026-12-25, build 136: 119 bytes left under `GPBase $3100`,** and 81 under
 `ObjectBase $3700` for the GP block.

@@ -117,13 +117,6 @@ CompilePass:
 		lda 	pass1VarSpace+1
 		jsr 	WriteCodeByte
 		;
-		;		Emit the call of the implicit-DIM prologue. The prologue lives at line $FFFF
-		;		(emitted at the end); it dimensions every undimensioned array and returns. It is
-		;		emitted whether or not any arrays need it -- with none it is just a RETURN --
-		;		because we don't yet know if the program has any.
-		;
-		jsr 	CommandClrCompile
-		;
 		;		Main compilation loop
 		;
 MainCompileLoop:
@@ -300,20 +293,14 @@ _SCEClosed:
 		lda 	#$00 						; end-of-program line = $FE00 for forward THEN / goto-past-end.
 		ldy 	#$FE 						; Deliberately NOT $FFxx: STRFindLine treats any entry whose
 		jsr 	STRMarkLine 				; line-number high byte is $FF as the end-of-table sentinel,
-		lda 	#PCD_CMD_SHIFT 			; so only the $FFFF prologue line (the last entry) may use it.
+		lda 	#PCD_CMD_SHIFT 			; so only line $FFFF (the last entry) may use it.
 		jsr 	WriteCodeByte 				; ($FE00 is above every real line and forward-THEN target.)
 		lda 	#PCD_END & $FF 			; END is two bytes. PCD_EXIT stops the emulator.
 		jsr 	WriteCodeByte
 		;
-		;		The implicit-DIM prologue. Unreachable by fall-through (the END above stops first);
-		;		entered only by the GOSUB $FFFF that CommandClrCompile writes at the very top and
-		;		after every CLR. It dimensions every undimensioned array, then returns.
-		;
-		lda 	#$FF 						; prologue line = $FFFF (the largest line, marked last, so it
-		ldy 	#$FF 						; is also the $FF end-of-table sentinel STRFindLine expects)
+		lda 	#$FF 						; line $FFFF is the end-of-table sentinel STRFindLine expects
+		ldy 	#$FF
 		jsr 	STRMarkLine
-		jsr 	EmitImplicitDims
-		.keyword PCD_RETURN
 		;
 		lda 	#$FF 						; add end marker
 		jsr 	WriteCodeByte
@@ -509,7 +496,6 @@ ResetPassState:
 		stz 	gpBankRunBase 				; patch table, and gpBankRunBase derives from FreeMemory,
 											; so left stale it writes a dead byte into a non-banked
 											; object that MOVES when the compiler's own size changes.
-		stz 	implicitDimCount
 		stz 	deferErrors 				; not deferring compile errors until a statement arms it
 		stz 	gpcCodeSeen 				; no statement yet but REMs
 		stz 	gpcDebugOpen 				; no debug region open
@@ -877,61 +863,6 @@ _SPDone:
 PassText:									; no CR in front: the banner and the previous pass both
 		.text 	'PASS ',0 					; leave the cursor at column 0
 
-; ************************************************************************************************
-;
-;		Emit the runtime code that dimensions every registered undimensioned array to bound 10
-;		(11 elements, 0..10) in each dimension -- exactly what interpreted BASIC does on first
-;		use. Emitted once, into the prologue. Each list entry is 4 bytes: slot addr lo, slot addr
-;		hi, element type, dimension count. The emitted sequence per array mirrors CommandDIM:
-;		push the bound once per dimension, push the dimension count, push the type, DIM (which
-;		builds the array and leaves its offset on the stack), then store that offset into the
-;		array variable's slot.
-;
-; ************************************************************************************************
-
-EmitImplicitDims:
-		lda 	implicitDimCount
-		bne 	_EIDGo
-		rts 								; nothing undimensioned -> emit nothing.
-_EIDGo:
-		sta 	implicitDimEntries
-		stz 	implicitDimIdx
-_EIDLoop:
-		ldx 	implicitDimIdx 				; dimension count for this array (registered >= 1)
-		lda 	implicitDimList+3,x
-		beq 	_EIDSkip 					; 0 = tombstoned: an explicit DIM took this array over,
-		sta 	implicitDimN 				; so it dimensions it for real -- emit nothing here.
-		sta 	implicitDimRem
-_EIDPushBound:								; push the bound 10 once per dimension
-		lda 	implicitDimRem
-		beq 	_EIDPushed
-		lda 	#10
-		jsr 	PushIntegerA
-		dec 	implicitDimRem
-		bra 	_EIDPushBound
-_EIDPushed:
-		lda 	implicitDimN 				; push the dimension count
-		jsr 	PushIntegerA
-		ldx 	implicitDimIdx 				; push the element type
-		lda 	implicitDimList+2,x
-		jsr 	PushIntegerA
-		.keyword PCD_DIM 					; build the array, leaving its offset on the stack
-		ldx 	implicitDimIdx 				; store that offset into the array variable's slot
-		lda 	implicitDimList+0,x
-		ldy 	implicitDimList+1,x
-		tax 								; X = addr lo, Y = addr hi
-		lda 	#NSSIFloat+NSSIInt16 		; pretend int16, exactly as CommandDIM stores it
-		sec
-		jsr 	GetSetVariable
-_EIDSkip:
-		lda 	implicitDimIdx 				; advance to the next entry
-		clc
-		adc 	#4
-		sta 	implicitDimIdx
-		dec 	implicitDimEntries
-		bne 	_EIDLoop
-		rts
-
 		.send code
 
 		.section storage
@@ -1008,30 +939,6 @@ pass1Len:									; pass one's object length, compared the same way
 		.fill 	2
 pass1VarSpace:								; what the variables came to -- zero while pass one is
 		.fill 	2							; running, which is what it emits into _variable.space
-;
-;		Implicit array dimensioning. Interpreted BASIC auto-creates an array (0..10 per
-;		dimension) the first time it is used without a DIM. We can't do that lazily -- this VM
-;		has no branch that targets a point inside a line, so there is nowhere to put a per-access
-;		"dimension it if it isn't yet" test. Instead every undimensioned array is registered here
-;		as it is discovered, and a prologue at the very start of the program (jumped to before any
-;		user code) dimensions them all once. See EmitImplicitDims and _GRTArray.
-;
-implicitDimCount:							; number of undimensioned arrays registered
-		.fill 	1
-implicitDimIdx:								; scratch: byte offset into the list while emitting
-		.fill 	1
-implicitDimEntries:							; scratch: entries left to emit
-		.fill 	1
-implicitDimN:								; scratch: dimension count of the array being emitted
-		.fill 	1
-implicitDimRem:								; scratch: bounds left to push for this array
-		.fill 	1
-implicitDimAddr:							; scratch: a variable slot address
-		.fill 	2
-implicitDimType:							; scratch: element type bits
-		.fill 	1
-implicitDimList:							; per entry: slot addr lo, slot addr hi, type, dim count
-		.fill 	4*32 						; capacity 32 -- more than that falls back to the old error
 deferErrors: 								; nonzero while a statement is compiling whose SYNTAX errors
 		.fill 	1 							; should defer to a runtime throw-stub, not abort the compile
 stmtRecoverSP: 							; 6502 stack level to unwind to when deferring a statement

@@ -1203,13 +1203,6 @@ CompilePass:
 		lda 	pass1VarSpace+1
 		jsr 	WriteCodeByte
 		;
-		;		Emit the call of the implicit-DIM prologue. The prologue lives at line $FFFF
-		;		(emitted at the end); it dimensions every undimensioned array and returns. It is
-		;		emitted whether or not any arrays need it -- with none it is just a RETURN --
-		;		because we don't yet know if the program has any.
-		;
-		jsr 	CommandClrCompile
-		;
 		;		Main compilation loop
 		;
 MainCompileLoop:
@@ -1386,20 +1379,14 @@ _SCEClosed:
 		lda 	#$00 						; end-of-program line = $FE00 for forward THEN / goto-past-end.
 		ldy 	#$FE 						; Deliberately NOT $FFxx: STRFindLine treats any entry whose
 		jsr 	STRMarkLine 				; line-number high byte is $FF as the end-of-table sentinel,
-		lda 	#PCD_CMD_SHIFT 			; so only the $FFFF prologue line (the last entry) may use it.
+		lda 	#PCD_CMD_SHIFT 			; so only line $FFFF (the last entry) may use it.
 		jsr 	WriteCodeByte 				; ($FE00 is above every real line and forward-THEN target.)
 		lda 	#PCD_END & $FF 			; END is two bytes. PCD_EXIT stops the emulator.
 		jsr 	WriteCodeByte
 		;
-		;		The implicit-DIM prologue. Unreachable by fall-through (the END above stops first);
-		;		entered only by the GOSUB $FFFF that CommandClrCompile writes at the very top and
-		;		after every CLR. It dimensions every undimensioned array, then returns.
-		;
-		lda 	#$FF 						; prologue line = $FFFF (the largest line, marked last, so it
-		ldy 	#$FF 						; is also the $FF end-of-table sentinel STRFindLine expects)
+		lda 	#$FF 						; line $FFFF is the end-of-table sentinel STRFindLine expects
+		ldy 	#$FF
 		jsr 	STRMarkLine
-		jsr 	EmitImplicitDims
-		.keyword PCD_RETURN
 		;
 		lda 	#$FF 						; add end marker
 		jsr 	WriteCodeByte
@@ -1595,7 +1582,6 @@ ResetPassState:
 		stz 	gpBankRunBase 				; patch table, and gpBankRunBase derives from FreeMemory,
 											; so left stale it writes a dead byte into a non-banked
 											; object that MOVES when the compiler's own size changes.
-		stz 	implicitDimCount
 		stz 	deferErrors 				; not deferring compile errors until a statement arms it
 		stz 	gpcCodeSeen 				; no statement yet but REMs
 		stz 	gpcDebugOpen 				; no debug region open
@@ -1963,61 +1949,6 @@ _SPDone:
 PassText:									; no CR in front: the banner and the previous pass both
 		.text 	'PASS ',0 					; leave the cursor at column 0
 
-; ************************************************************************************************
-;
-;		Emit the runtime code that dimensions every registered undimensioned array to bound 10
-;		(11 elements, 0..10) in each dimension -- exactly what interpreted BASIC does on first
-;		use. Emitted once, into the prologue. Each list entry is 4 bytes: slot addr lo, slot addr
-;		hi, element type, dimension count. The emitted sequence per array mirrors CommandDIM:
-;		push the bound once per dimension, push the dimension count, push the type, DIM (which
-;		builds the array and leaves its offset on the stack), then store that offset into the
-;		array variable's slot.
-;
-; ************************************************************************************************
-
-EmitImplicitDims:
-		lda 	implicitDimCount
-		bne 	_EIDGo
-		rts 								; nothing undimensioned -> emit nothing.
-_EIDGo:
-		sta 	implicitDimEntries
-		stz 	implicitDimIdx
-_EIDLoop:
-		ldx 	implicitDimIdx 				; dimension count for this array (registered >= 1)
-		lda 	implicitDimList+3,x
-		beq 	_EIDSkip 					; 0 = tombstoned: an explicit DIM took this array over,
-		sta 	implicitDimN 				; so it dimensions it for real -- emit nothing here.
-		sta 	implicitDimRem
-_EIDPushBound:								; push the bound 10 once per dimension
-		lda 	implicitDimRem
-		beq 	_EIDPushed
-		lda 	#10
-		jsr 	PushIntegerA
-		dec 	implicitDimRem
-		bra 	_EIDPushBound
-_EIDPushed:
-		lda 	implicitDimN 				; push the dimension count
-		jsr 	PushIntegerA
-		ldx 	implicitDimIdx 				; push the element type
-		lda 	implicitDimList+2,x
-		jsr 	PushIntegerA
-		.keyword PCD_DIM 					; build the array, leaving its offset on the stack
-		ldx 	implicitDimIdx 				; store that offset into the array variable's slot
-		lda 	implicitDimList+0,x
-		ldy 	implicitDimList+1,x
-		tax 								; X = addr lo, Y = addr hi
-		lda 	#NSSIFloat+NSSIInt16 		; pretend int16, exactly as CommandDIM stores it
-		sec
-		jsr 	GetSetVariable
-_EIDSkip:
-		lda 	implicitDimIdx 				; advance to the next entry
-		clc
-		adc 	#4
-		sta 	implicitDimIdx
-		dec 	implicitDimEntries
-		bne 	_EIDLoop
-		rts
-
 		.send code
 
 		.section storage
@@ -2094,30 +2025,6 @@ pass1Len:									; pass one's object length, compared the same way
 		.fill 	2
 pass1VarSpace:								; what the variables came to -- zero while pass one is
 		.fill 	2							; running, which is what it emits into _variable.space
-;
-;		Implicit array dimensioning. Interpreted BASIC auto-creates an array (0..10 per
-;		dimension) the first time it is used without a DIM. We can't do that lazily -- this VM
-;		has no branch that targets a point inside a line, so there is nowhere to put a per-access
-;		"dimension it if it isn't yet" test. Instead every undimensioned array is registered here
-;		as it is discovered, and a prologue at the very start of the program (jumped to before any
-;		user code) dimensions them all once. See EmitImplicitDims and _GRTArray.
-;
-implicitDimCount:							; number of undimensioned arrays registered
-		.fill 	1
-implicitDimIdx:								; scratch: byte offset into the list while emitting
-		.fill 	1
-implicitDimEntries:							; scratch: entries left to emit
-		.fill 	1
-implicitDimN:								; scratch: dimension count of the array being emitted
-		.fill 	1
-implicitDimRem:								; scratch: bounds left to push for this array
-		.fill 	1
-implicitDimAddr:							; scratch: a variable slot address
-		.fill 	2
-implicitDimType:							; scratch: element type bits
-		.fill 	1
-implicitDimList:							; per entry: slot addr lo, slot addr hi, type, dim count
-		.fill 	4*32 						; capacity 32 -- more than that falls back to the old error
 deferErrors: 								; nonzero while a statement is compiling whose SYNTAX errors
 		.fill 	1 							; should defer to a runtime throw-stub, not abort the compile
 stmtRecoverSP: 							; 6502 stack level to unwind to when deferring a statement
@@ -2949,8 +2856,7 @@ _DUCDone:
 ;		and zTemp0, which neither branch writer touches in pass one.
 ;
 ;		.gotoz is the skip over an IF ... THEN statement. It goes to the next line, which the
-;		falls-through bit already says, so it is not an edge. Line $FFFF is the implicit-DIM
-;		prologue, which is compiler output rather than a line anyone wrote.
+;		falls-through bit already says, so it is not an edge.
 ;
 ; ************************************************************************************************
 
@@ -2964,10 +2870,6 @@ DCRecordLineBranch:
 _DRLDone:
 		rts
 _DRLEdge:
-		lda 	branchTarget
-		and 	branchTarget+1
-		cmp 	#$FF
-		beq 	_DRLDone
 		lda 	#$00
 		bra 	DCAppendEdge
 
@@ -4252,36 +4154,17 @@ CommandDIM:
 		cpx 	#0 							; is it an array (bit 7 / NSSArray set) ?
 		bpl 	_CDScalar 					; no -- DIM of a simple variable, just reserve it.
 		jsr 	FindVariable	 			; see if already exist
-		bcc 	_CDCreate 					; brand new array -> create its record
-		;
-		;		The array already has a record. If an earlier reference (before this DIM in source
-		;		order) auto-registered it via RegisterImplicitArray, take it over -- tombstone the
-		;		implicit entry so the prologue does not also default-dimension it. An array may have
-		;		several DIMs. The runtime raises ARRAY REDEFINED when a second one runs.
-		;
-		jsr 	TakeOverImplicitArray 		; YX = slot address, before and after
-		bra 	_CDDimension
-_CDCreate:
-		jsr 	CreateVariableRecord 		; create the basic variable
-		lda 	#NSSIFloat+NSSIInt16 		; the head slot is a pointer, read as an int16 below
-		jsr 	AllocateBytesForType 		; allocate memory for it
+		bcs 	_CDDimension 				; an array may have several DIMs, or be used above its DIM
+		jsr 	CreateArraySlot
 _CDDimension:
-		pla 								; restore type bits
-		phy 								; save the address of the basic storage
-		phx
-		pha
-		jsr 	OutputIndexGroup 			; create an index group and generate them, preserving type data
-		pla
-		and 	#NSSTypeMask+NSSIInt16 		; 2 bit type data
-		jsr 	PushIntegerA 				; push that type data out.
-
-		.keyword PCD_DIM 					; call the keyword to dimension the array with this information.
-
-		plx 								; restore address
+		phx 								; save the slot address
+		phy
+		jsr 	OutputIndexGroup 			; the dimensions and how many there are
+		.keyword PCD_DIM
 		ply
-		lda 	#NSSIFloat+NSSIInt16 		; pretend it is an int16 reference.
-		sec
-		jsr 	GetSetVariable 				; store the address in the reference to the array structure.
+		plx
+		pla 								; type bits
+		jsr 	WriteArraySlot
 		bra 	_CDComma
 		;
 		;		DIM of a simple variable. Stock BASIC allows this (e.g. DIM A%,B%) and it is
@@ -4311,21 +4194,27 @@ _CDExit:
 
 ; ************************************************************************************************
 ;
-;		Write the call of the implicit-DIM prologue, line $FFFF. It goes at the start of the
-;		program and after every CLR, which clears the arrays. The .def entry of CLR is
-;		CLR T X:CommandClrCompile N. Returns carry clear, like every generator helper (see
-;		gensupport.asm).
+;		Create the array with the name YX. Its slot is 2 bytes whatever the element type is.
+;		Returns YX = the address of the slot.
 ;
 ; ************************************************************************************************
 
-CommandClrCompile:
-		lda 	#$FF
-		sta 	branchTarget
-		sta 	branchTarget+1
-		lda 	#PCD_CMD_GOSUB
-		jsr 	WriteBranchTo
+CreateArraySlot:
+		jsr 	CreateVariableRecord
+		lda 	#NSSIFloat+NSSIInt16
+		jmp 	AllocateBytesForType
+
+; ************************************************************************************************
+;
+;		Write <slot>, which follows DIM, ARRAY1 and ARRAY: a read of the variable YX with the type
+;		of the elements. A = type bits.
+;
+; ************************************************************************************************
+
+WriteArraySlot:
+		and 	#NSSTypeMask+NSSIInt16
 		clc
-		rts
+		jmp 	GetSetVariable
 
 ; ************************************************************************************************
 ;
@@ -4389,10 +4278,6 @@ _OIGType:
 		.section storage
 IndexCount:
 		.fill 	1
-refIndexCount: 								; GetReferenceTerm's copy of IndexCount, taken the moment
-		.fill 	1 							; the subscripts are compiled and read back after
-											; GetSetVariable to pick the array keyword. Held apart
-											; from IndexCount so nothing between the two can matter.
 		.send storage
 
 ; ************************************************************************************************
@@ -5376,9 +5261,9 @@ CommandTables:
 ;
 	.byte	$07,$80,$00,$20,33501 & $FF,33501 >> 8,$06
 ;
-;	CLR    T X:CommandClrCompile N
+;	CLR    T N
 ;
-	.byte	$0a,$9c,$00,$20,32989 & $FF,32989 >> 8,$03,CommandClrCompile & $FF,CommandClrCompile >> 8,$06
+	.byte	$07,$9c,$00,$20,32989 & $FF,32989 >> 8,$06
 ;
 ;	GP.DO    X:OptionalNumberCompile T X:BlockDepthUp N
 ;
@@ -6527,18 +6412,14 @@ NotUnaryCompile:
 
 ; ************************************************************************************************
 ;
-;		AN ARRAY, written with EMPTY parentheses -- GP.ARRPTR(A$()). Pushes the array's BASE
-;		address and nothing else.
+;		AN ARRAY, written with EMPTY parentheses -- GP.ARRPTR(A$()). Pushes the offset of
+;		element zero: 0 ARRAY1 <slot>. ARRAY1 dimensions the array when that has not been done, and
+;		stops on an array of two or more dimensions.
 ;
 ;		The parentheses are required and are not decoration: in BASIC A$ and A$() are different
 ;		variables, so accepting the bare name would find the SCALAR and silently hand back the
 ;		wrong thing. ExtractVariableName already sets NSSArray when it sees the "(" and consumes
 ;		it, so all that is left here is to insist on the ")".
-;
-;		Deliberately does NOT emit PCD_ARRAY1 -- that is the keyword that turns a base address
-;		plus subscripts into an ELEMENT address, and the whole point here is to hand the runtime
-;		the array itself. Pushing the base is the same idiom GetReferenceTerm uses just before it
-;		emits that keyword: pretend the slot is an int16 and read it.
 ;
 ;		THE ELEMENT TYPE IS NOT CHECKED, and that is deliberate: GP.ARRPTR wants the address of a
 ;		float array just as much as a string one. There was a StringArrayCompile beside this, the
@@ -6563,11 +6444,18 @@ AnyArrayCompile:
 		plx
 		ply
 		;
+		phx 								; type bits. An error resets the stack.
 		jsr 	FindVariable 				; CS: exists, YX = its slot. CC: never mentioned.
 		bcc 	SACFail
-		lda 	#NSSIFloat+NSSIInt16 		; read the slot as an int16, which pushes the array's
-		clc 								; base address without indexing into it
-		jsr 	GetSetVariable
+		phx
+		phy
+		lda 	#0 							; the address of element 0. The runtime dimensions the array
+		jsr 	PushIntegerA 				; when that has not been done.
+		.keyword PCD_ARRAY1
+		ply
+		plx
+		pla
+		jsr 	WriteArraySlot
 		clc
 		rts
 
@@ -9258,8 +9146,9 @@ AsmPoolPoke:
 ;			{A()}              the ARRAY's slot, which holds the base address of its data --
 ;			                   so reaching an element is two steps, as it is for GP.ARRPTR
 ;
-;		An array is never created here. An undimensioned one has no slot to point at yet, and
-;		guessing a shape for it from inside an assembly block would be worse than refusing.
+;		An array is never created here. One the program has not mentioned has no slot, and is
+;		refused. The slot of an array holds 0 until its DIM runs or BASIC uses the array, so a
+;		block that reads {A()} needs one of the two first.
 ;
 ; ************************************************************************************************
 
@@ -11113,8 +11002,8 @@ _CBGInside:
 ;		refuses it before anything is written. That covers a GOTO from one region into another
 ;		as well, which GPBankMakeOffset used to catch only in pass two.
 ;
-;		THE COMPILER'S OWN GOTOs NEVER COME HERE: the two bridges round a region and the jump
-;		to the implicit-DIM prologue go straight to WriteBranchTo. So falling into a region from
+;		THE COMPILER'S OWN GOTOs NEVER COME HERE: the two bridges round a region go straight to
+;		WriteBranchTo. So falling into a region from
 ;		the line above it is not caught -- it goes through the entry bridge -- and neither is a
 ;		false IF on that line, whose .gotoz lands on the GP.BANKED line.
 ;
@@ -12154,7 +12043,7 @@ _BRBankFree:
 		;		A LINE NUMBER THAT IS NOT A LINE. RegionSwitch walks the layout looking for the
 		;		line each region opens and closes on, and text opens on none -- so it is given
 		;		$FFFE, which is above every line BASLOAD writes and is neither the end marker
-		;		($FE00) nor the implicit-DIM prologue ($FFFF).
+		;		($FE00) nor the end of the table ($FFFF).
 		;
 		lda 	#$FE
 		sta 	gpBankLinesIn,y
@@ -15226,149 +15115,35 @@ _GRTNoCreate:
 		rts		
 	
 _GRTArray:
-		phx 								; save type information (also = the name if we must create)
-		jsr 	FindVariable 				; CS: found, base address in YX. CC: unknown -> YX = name.
-		lda 	#0 							; flag: 0 = the array already exists (LDA leaves carry alone)
+		phx 								; save type information
+		jsr 	FindVariable 				; CS: found, slot address in YX. CC: unknown -> YX = name.
 		bcs 	_GRTKnown
-		lda 	#$FF 						; $FF = undimensioned, create it once we know how many indices
+		jsr 	CreateArraySlot 			; the runtime dimensions it when it is used
 _GRTKnown:
-		pha 								; save that flag, and the name/address, over OutputIndexGroup
 		phx
 		phy
-		;
-		;		The NC form: subscripts only, no count word after them. How many there were comes
-		;		back in IndexCount, and only a reference with two or more needs that count pushed
-		;		-- the single-subscript case, which is very nearly all of them, uses the fused
-		;		PCD_ARRAY1 below and that keyword already knows the count is one.
-		;
 		jsr 	OutputIndexGroupNC 			; compile the subscripts; IndexCount = how many
-		lda 	IndexCount 					; take our own copy now: GetSetVariable and
-		sta 	refIndexCount 				; RegisterImplicitArray both run before we read it back
-		cmp 	#2
-		bcc 	_GRTNoCountWord 			; one subscript -> the fused keyword needs no count
-		jsr 	PushIntegerA 				; two or more -> PCD_ARRAY reads a count word
-_GRTNoCountWord:
-		ply 								; restore name/address into YX
+		ply
 		plx
-		pla 								; and the create flag
-		beq 	_GRTResolved 				; existing array -> YX is already its base address
-		;
-		;		Undimensioned array. Interpreted BASIC would auto-create it here as 0..10 in each
-		;		dimension. We now know the dimension count (IndexCount), so register it -- the
-		;		prologue emitted at the start of the program dimensions it before any code runs.
-		;
-		jsr 	RegisterImplicitArray 		; create the record now, returning its slot address in YX
-_GRTResolved:
-		lda 	#NSSIFloat+NSSIInt16 		; pretend it is an int16 reference.
-		clc
-		jsr 	GetSetVariable 				; load the address of the array structure.
-		;
-		;		One subscript takes the fused keyword. It saves the count word -- a whole p-code
-		;		dispatch to push it, and a GetInteger8Bit in the runtime to read it back -- on an
-		;		access whose count the compiler knew all along.
-		;
-		lda 	refIndexCount
+		lda 	IndexCount
 		cmp 	#1
 		bne 	_GRTManyIndices
-		.keyword PCD_ARRAY1 				; convert that to an offset, count implicitly 1
-		bra 	_GRTIndexed
+		.keyword PCD_ARRAY1 				; one subscript, and no count
+		bra 	_GRTSlot
 _GRTManyIndices:
-		.keyword PCD_ARRAY 					; convert that to an offset, count read off the stack
-_GRTIndexed:
+		phx
+		phy
+		jsr 	PushIntegerA 				; two or more -> PCD_ARRAY reads a count word
+		ply
+		plx
+		.keyword PCD_ARRAY
+_GRTSlot:
+		pla
+		pha
+		jsr 	WriteArraySlot
 		pla 								; and the type data into A
 		and 	#NSSTypeMask+NSSIInt16
 		ora 	#$80 						; with the array flag set.
-		rts
-
-; ************************************************************************************************
-;
-;		Register an undimensioned array so the implicit-DIM prologue can create it. On entry YX
-;		is the (array) name and IndexCount is the number of indices in the reference that
-;		discovered it, which becomes its dimension count. Creates the variable record and its
-;		pointer slot now (so this reference and later ones resolve normally) and records the slot
-;		address, element type and dimension count for EmitImplicitDims. Returns YX = slot address.
-;		Falls back to the old "unknown array" error only if more than 32 need dimensioning.
-;
-; ************************************************************************************************
-
-RegisterImplicitArray:
-		lda 	implicitDimCount 			; capacity check
-		cmp 	#32
-		bcs 	_RIAFull
-		txa 								; element type comes from the name's type bits
-		and 	#NSSTypeMask+NSSIInt16
-		sta 	implicitDimType
-		jsr 	CreateVariableRecord 		; make the record (YX = name) -> YX = slot address
-		stx 	implicitDimAddr
-		sty 	implicitDimAddr+1
-		lda 	#NSSIFloat+NSSIInt16 		; the slot holds a pointer, and it is read back as an
-		jsr 	AllocateBytesForType 		; int16 -- two bytes whatever the element type is
-		lda 	implicitDimCount 			; append a list entry at count*4
-		asl 	a
-		asl 	a
-		tax
-		lda 	implicitDimAddr
-		sta 	implicitDimList+0,x
-		lda 	implicitDimAddr+1
-		sta 	implicitDimList+1,x
-		lda 	implicitDimType
-		sta 	implicitDimList+2,x
-		lda 	IndexCount 					; dimension count (>= 1 for a real reference)
-		bne 	_RIAHaveCount
-		lda 	#1
-_RIAHaveCount:
-		sta 	implicitDimList+3,x
-		inc 	implicitDimCount
-		ldx 	implicitDimAddr 			; return the slot address in YX for GetSetVariable
-		ldy 	implicitDimAddr+1
-		rts
-_RIAFull:
-		.error_undeclared
-
-; ************************************************************************************************
-;
-;		An explicit DIM found that its array already has a record. Decide whether that record was
-;		created by RegisterImplicitArray (i.e. a reference auto-registered the array before this
-;		DIM in source order) rather than by a real earlier DIM. On entry YX is the array's slot
-;		address, exactly as FindVariable returned it. If a live list entry matches that address,
-;		tombstone it -- set its dimension count to 0 so EmitImplicitDims emits nothing for it --
-;		and return CS with YX preserved, so the DIM dimensions the array for real at the bounds
-;		the programmer wrote. If nothing matches, return CC: this is a genuine re-DIM.
-;
-; ************************************************************************************************
-
-TakeOverImplicitArray:
-		stx 	zTemp0 						; remember the slot address to match, and to hand back
-		sty 	zTemp0+1
-		ldy 	implicitDimCount 			; entries to scan
-		beq 	_TOIANo 					; none registered -> cannot be an implicit array
-		ldx 	#0 							; byte offset into the 4-bytes-per-entry list
-_TOIALoop:
-		lda 	implicitDimList+3,x 		; dimension count; 0 = already tombstoned, skip it
-		beq 	_TOIANext
-		lda 	implicitDimList+0,x 		; match the slot address, low then high
-		cmp 	zTemp0
-		bne 	_TOIANext
-		lda 	implicitDimList+1,x
-		cmp 	zTemp0+1
-		bne 	_TOIANext
-		lda 	#0 							; found it -> tombstone so the prologue skips this array
-		sta 	implicitDimList+3,x
-		ldx 	zTemp0 						; hand the slot address back in YX
-		ldy 	zTemp0+1
-		sec 								; CS = taken over
-		rts
-_TOIANext:
-		inx 								; step over this 4-byte entry
-		inx
-		inx
-		inx
-		dey
-		bne 	_TOIALoop
-_TOIANo:
-		ldx 	zTemp0 						; restore YX = slot address
-		ldy 	zTemp0+1
-		clc 								; CC = not an implicitly-registered array
 		rts
 
 		.send code

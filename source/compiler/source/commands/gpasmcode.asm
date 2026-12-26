@@ -1480,8 +1480,9 @@ AsmPoolPoke:
 ;			{A()}              the ARRAY's slot, which holds the base address of its data --
 ;			                   so reaching an element is two steps, as it is for GP.ARRPTR
 ;
-;		An array is never created here. An undimensioned one has no slot to point at yet, and
-;		guessing a shape for it from inside an assembly block would be worse than refusing.
+;		An array is never created here. One the program has not mentioned has no slot, and is
+;		refused. The slot of an array holds 0 until its DIM runs or BASIC uses the array, so a
+;		block that reads {A()} needs one of the two first.
 ;
 ; ************************************************************************************************
 

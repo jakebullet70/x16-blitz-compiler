@@ -14,63 +14,68 @@
 
 ; ************************************************************************************************
 ;
-;						<i1> ARRAY1 <address>						one subscript
-;						<i1> <i2> <i3> <icount> ARRAY <address>		two or more
+;						<i1> ARRAY1 <slot>							one subscript
+;						<i1> <i2> <i3> <icount> ARRAY <slot>		two or more
 ;
-;		Two entry points onto the same index walk. The compiler knows how many subscripts were
-;		written, so for the single-subscript reference -- which is very nearly all of them -- it
-;		emits ARRAY1 and leaves the count word off the stack entirely. That saves a p-code
-;		dispatch to push the count and the GetInteger8Bit here to read it back.
+;		<slot> is the opcode that reads the array's variable, with the element type in it. It is
+;		not executed. ArraySlot reads the address out of it, and DIMArray reads the type.
 ;
-;		In both cases the array's base address is pushed LAST and so is on top; the subscripts
-;		are below it, and the first of them is the slot the resulting address is written back to.
+;		A slot that holds 0 is an array without a DIM so far. _ACCreate dimensions it to 0..10
+;		in each dimension and starts the command again.
 ;
 ; ************************************************************************************************
 
 ArrayConvert1: ;; [array1]
 		.entercmd
-		phy
-		lda 	NSMantissa0,x 				; base address -> zTemp1, as below
-		sta 	zTemp1
-		lda 	NSMantissa1,x
-		clc
-		adc 	variableStartPage
-		sta 	zTemp1+1
-		lda 	#1 							; exactly one subscript, and no count word was pushed
-		sta 	zTemp2
-		dex 								; so the single subscript sits directly below the base
-		phx 								; and is the slot that will be replaced
-		bra 	ACIndexLoop
+		lda 	#1 							; one subscript, and no count on the stack
+		bra 	ACFindSlot
 
 ArrayConvert: ;; [array]
 		.entercmd
+		lda 	NSMantissa0,x 				; the count is a constant the compiler pushed
+		dex
+ACFindSlot:
+		sta 	zTemp2 						; count of indices to follow
+		jsr 	ArraySlot
+		beq 	_ACCreate
 		phy
-		;
-		;		Convert to a real address in zTemp1
-		;
-		lda 	NSMantissa0,x
-		sta 	zTemp1
-		lda 	NSMantissa1,x
-		clc
+		lda 	zTemp1+1 					; offset to real address. Carry is clear.
 		adc 	variableStartPage
 		sta 	zTemp1+1
-		;
-		;		Set up for following, firstly get the number of levels to zTemp2, and point the
-		;		stack to the first level.
-		;
-		dex 								; count of indices to follow -> zTemp2
-		jsr 	GetInteger8Bit
-		sta 	zTemp2 						; subtract from stack.
-
-		txa
+		txa 								; X = the first index
 		sec
 		sbc 	zTemp2
 		tax
-		phx 								; stack points at the first index, which will be replaced.
+		inx
+		phx 								; its place takes the result
+		bra 	ACIndexLoop
 		;
-		;		The loop for following down the indices. A global label, not the _-prefixed local
-		;		it was: 64tass scopes a _ label to the enclosing global one, and ArrayConvert1
-		;		above needs to branch in here from its own scope.
+		;		Dimension the array: 10 for each index, above the stack in use.
+		;
+_ACCreate:
+		lda 	zTemp2
+		pha
+		phx
+		sta 	zTemp1
+_ACCNext:
+		inx
+		lda 	#10
+		sta 	NSMantissa0,x
+		stz 	NSMantissa1,x
+		stz 	NSExponent,x
+		stz 	NSStatus,x
+		dec 	zTemp1
+		bne 	_ACCNext
+		phy
+		jsr 	DIMArray
+		ply
+		dey 								; back to the start of <slot>
+		dey
+		plx
+		pla
+		bra 	ACFindSlot
+		;
+		;		The loop for following down the indices.
 		;
 ACIndexLoop:
 		;

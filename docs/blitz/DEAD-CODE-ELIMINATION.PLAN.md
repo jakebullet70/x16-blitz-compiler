@@ -127,14 +127,12 @@ A root is reached from the start.
 - the first source line
 - every line inside a keep region (1.2)
 
-The implicit-DIM prologue at line `$FFFF` is compiler output, not a source line. It is never removed.
-
 ### 2.3 Retained lines
 
 | line | what removing it breaks |
 |---|---|
 | holds `DATA` | `READ` walks every `DATA` in object order, so every later `READ` returns a different value |
-| holds `DIM` | `TakeOverImplicitArray` (`commands/dim.asm`) acts at compile time: an array used live and dimensioned only in unreached code changes from undimensioned to the prologue's default |
+| holds `DIM` | `GP.ARRPTR(A())` and `{A()}` compile only when an earlier line mentions the array, and the `DIM` can be that line |
 | holds `GP.DEFPROC` | `GP.SUB` and `GP.FN` look the verb up by name; the call edge lands on the statement after the declaration, which is on the next line when `GP.DEFPROC` stands alone |
 | `GP.BANKED`, `GP.ENDBANKED` | the region markers `RegionSwitch` keys on |
 | `GP.BANKEDSTR` through `GP.ENDBANKEDSTR` | a named string group; `GP.BSTR(<name>, n)` reads it by name, which is not an edge |
@@ -158,7 +156,6 @@ row below.
 | `DEF FN` | `CompileGotoEOL`, the skip over the body | the next line |
 | `FN name(…)` | `evaluate/term/functions.asm:67` | the `DEF FN` line |
 | `GP.SUB`, `GP.FN` | `commands/gpdefproc.asm` | the line holding the first statement after `GP.DEFPROC` |
-| the prologue call, at the start and after each `CLR` | `WriteBranchTo`, target `$FFFF` | ignored |
 
 - An edge from a reached or retained line marks its target reached.
 - `RESTORE` and `GOTOCMD_Z` may miss an exact line (`goto.asm:475-479`). Their target is the first

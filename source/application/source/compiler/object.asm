@@ -1718,9 +1718,9 @@ NoRuntimeImageText:
 ;		full table ends at $0000, and the borrow from the step below it ends the walk. The
 ;		stored addr is the compile-time position in the object buffer (based at FreeMemory), so
 ;		offset = addr - FreeMemory -- the same number the runtime reports, because the object is
-;		copied verbatim from FreeMemory to its run address. The two synthetic lines the implicit
-;		-DIM prologue adds show up as line 65024 ($FE00, the end marker) and 65535 ($FFFF, the
-;		prologue); they are real code positions, just not the user's.
+;		copied verbatim from FreeMemory to its run address. Two lines come from the
+;		compiler: 65024 ($FE00), the END after the last line, and 65535 ($FFFF), the end of
+;		the table.
 ;
 ; ************************************************************************************************
 

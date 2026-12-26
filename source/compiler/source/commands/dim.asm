@@ -25,36 +25,17 @@ CommandDIM:
 		cpx 	#0 							; is it an array (bit 7 / NSSArray set) ?
 		bpl 	_CDScalar 					; no -- DIM of a simple variable, just reserve it.
 		jsr 	FindVariable	 			; see if already exist
-		bcc 	_CDCreate 					; brand new array -> create its record
-		;
-		;		The array already has a record. If an earlier reference (before this DIM in source
-		;		order) auto-registered it via RegisterImplicitArray, take it over -- tombstone the
-		;		implicit entry so the prologue does not also default-dimension it. An array may have
-		;		several DIMs. The runtime raises ARRAY REDEFINED when a second one runs.
-		;
-		jsr 	TakeOverImplicitArray 		; YX = slot address, before and after
-		bra 	_CDDimension
-_CDCreate:
-		jsr 	CreateVariableRecord 		; create the basic variable
-		lda 	#NSSIFloat+NSSIInt16 		; the head slot is a pointer, read as an int16 below
-		jsr 	AllocateBytesForType 		; allocate memory for it
+		bcs 	_CDDimension 				; an array may have several DIMs, or be used above its DIM
+		jsr 	CreateArraySlot
 _CDDimension:
-		pla 								; restore type bits
-		phy 								; save the address of the basic storage
-		phx
-		pha
-		jsr 	OutputIndexGroup 			; create an index group and generate them, preserving type data
-		pla
-		and 	#NSSTypeMask+NSSIInt16 		; 2 bit type data
-		jsr 	PushIntegerA 				; push that type data out.
-
-		.keyword PCD_DIM 					; call the keyword to dimension the array with this information.
-
-		plx 								; restore address
+		phx 								; save the slot address
+		phy
+		jsr 	OutputIndexGroup 			; the dimensions and how many there are
+		.keyword PCD_DIM
 		ply
-		lda 	#NSSIFloat+NSSIInt16 		; pretend it is an int16 reference.
-		sec
-		jsr 	GetSetVariable 				; store the address in the reference to the array structure.
+		plx
+		pla 								; type bits
+		jsr 	WriteArraySlot
 		bra 	_CDComma
 		;
 		;		DIM of a simple variable. Stock BASIC allows this (e.g. DIM A%,B%) and it is
@@ -84,21 +65,27 @@ _CDExit:
 
 ; ************************************************************************************************
 ;
-;		Write the call of the implicit-DIM prologue, line $FFFF. It goes at the start of the
-;		program and after every CLR, which clears the arrays. The .def entry of CLR is
-;		CLR T X:CommandClrCompile N. Returns carry clear, like every generator helper (see
-;		gensupport.asm).
+;		Create the array with the name YX. Its slot is 2 bytes whatever the element type is.
+;		Returns YX = the address of the slot.
 ;
 ; ************************************************************************************************
 
-CommandClrCompile:
-		lda 	#$FF
-		sta 	branchTarget
-		sta 	branchTarget+1
-		lda 	#PCD_CMD_GOSUB
-		jsr 	WriteBranchTo
+CreateArraySlot:
+		jsr 	CreateVariableRecord
+		lda 	#NSSIFloat+NSSIInt16
+		jmp 	AllocateBytesForType
+
+; ************************************************************************************************
+;
+;		Write <slot>, which follows DIM, ARRAY1 and ARRAY: a read of the variable YX with the type
+;		of the elements. A = type bits.
+;
+; ************************************************************************************************
+
+WriteArraySlot:
+		and 	#NSSTypeMask+NSSIInt16
 		clc
-		rts
+		jmp 	GetSetVariable
 
 ; ************************************************************************************************
 ;
@@ -162,10 +149,6 @@ _OIGType:
 		.section storage
 IndexCount:
 		.fill 	1
-refIndexCount: 								; GetReferenceTerm's copy of IndexCount, taken the moment
-		.fill 	1 							; the subscripts are compiled and read back after
-											; GetSetVariable to pick the array keyword. Held apart
-											; from IndexCount so nothing between the two can matter.
 		.send storage
 
 ; ************************************************************************************************

@@ -1088,63 +1088,68 @@ _AOGRange:
 
 ; ************************************************************************************************
 ;
-;						<i1> ARRAY1 <address>						one subscript
-;						<i1> <i2> <i3> <icount> ARRAY <address>		two or more
+;						<i1> ARRAY1 <slot>							one subscript
+;						<i1> <i2> <i3> <icount> ARRAY <slot>		two or more
 ;
-;		Two entry points onto the same index walk. The compiler knows how many subscripts were
-;		written, so for the single-subscript reference -- which is very nearly all of them -- it
-;		emits ARRAY1 and leaves the count word off the stack entirely. That saves a p-code
-;		dispatch to push the count and the GetInteger8Bit here to read it back.
+;		<slot> is the opcode that reads the array's variable, with the element type in it. It is
+;		not executed. ArraySlot reads the address out of it, and DIMArray reads the type.
 ;
-;		In both cases the array's base address is pushed LAST and so is on top; the subscripts
-;		are below it, and the first of them is the slot the resulting address is written back to.
+;		A slot that holds 0 is an array without a DIM so far. _ACCreate dimensions it to 0..10
+;		in each dimension and starts the command again.
 ;
 ; ************************************************************************************************
 
 ArrayConvert1: ;; [array1]
 		.entercmd
-		phy
-		lda 	NSMantissa0,x 				; base address -> zTemp1, as below
-		sta 	zTemp1
-		lda 	NSMantissa1,x
-		clc
-		adc 	variableStartPage
-		sta 	zTemp1+1
-		lda 	#1 							; exactly one subscript, and no count word was pushed
-		sta 	zTemp2
-		dex 								; so the single subscript sits directly below the base
-		phx 								; and is the slot that will be replaced
-		bra 	ACIndexLoop
+		lda 	#1 							; one subscript, and no count on the stack
+		bra 	ACFindSlot
 
 ArrayConvert: ;; [array]
 		.entercmd
+		lda 	NSMantissa0,x 				; the count is a constant the compiler pushed
+		dex
+ACFindSlot:
+		sta 	zTemp2 						; count of indices to follow
+		jsr 	ArraySlot
+		beq 	_ACCreate
 		phy
-		;
-		;		Convert to a real address in zTemp1
-		;
-		lda 	NSMantissa0,x
-		sta 	zTemp1
-		lda 	NSMantissa1,x
-		clc
+		lda 	zTemp1+1 					; offset to real address. Carry is clear.
 		adc 	variableStartPage
 		sta 	zTemp1+1
-		;
-		;		Set up for following, firstly get the number of levels to zTemp2, and point the
-		;		stack to the first level.
-		;
-		dex 								; count of indices to follow -> zTemp2
-		jsr 	GetInteger8Bit
-		sta 	zTemp2 						; subtract from stack.
-
-		txa
+		txa 								; X = the first index
 		sec
 		sbc 	zTemp2
 		tax
-		phx 								; stack points at the first index, which will be replaced.
+		inx
+		phx 								; its place takes the result
+		bra 	ACIndexLoop
 		;
-		;		The loop for following down the indices. A global label, not the _-prefixed local
-		;		it was: 64tass scopes a _ label to the enclosing global one, and ArrayConvert1
-		;		above needs to branch in here from its own scope.
+		;		Dimension the array: 10 for each index, above the stack in use.
+		;
+_ACCreate:
+		lda 	zTemp2
+		pha
+		phx
+		sta 	zTemp1
+_ACCNext:
+		inx
+		lda 	#10
+		sta 	NSMantissa0,x
+		stz 	NSMantissa1,x
+		stz 	NSExponent,x
+		stz 	NSStatus,x
+		dec 	zTemp1
+		bne 	_ACCNext
+		phy
+		jsr 	DIMArray
+		ply
+		dey 								; back to the start of <slot>
+		dey
+		plx
+		pla
+		bra 	ACFindSlot
+		;
+		;		The loop for following down the indices.
 		;
 ACIndexLoop:
 		;
@@ -2079,47 +2084,76 @@ CommandDeferredError: ;; [.deferror]
 
 ; ************************************************************************************************
 ;
-;					<dim1> <dim2> <dim.n> <n> <type.data> DIM <base.address>
+;					<dim1> <dim2> <dim.n> <n> DIM <slot>
+;
+;		<slot> is the opcode that reads the array's variable, with the element type in it. It is
+;		not executed.
 ;
 ; ************************************************************************************************
 
-;		The compiler writes the store to the array's slot straight after DIM. The slot holds 0
-;		until the array is dimensioned.
-;
 CommandXDIM: ;; [!dim]
 		.entercmd
-		phy
-		iny 								; the slot, out of the store that follows
-		.vaddress
-		ldy 	#1
-		lda 	(zTemp0)
-		ora 	(zTemp0),y
+		jsr 	ArraySlot
 		bne 	_CXDRedefine
-		jsr 	GetInteger8Bit 				; get the type we are building for (bits 6 & 5)
-		sta 	dimType
-		dex 								; this is the number of indices
-		jsr 	GetInteger8Bit 
-		sta 	zTemp1 						; subtract n from X so X points at the *first*
-		txa 								; dimension.
-		sec
-		sbc 	zTemp1
-		tax
-		lda 	zTemp1 						; number of indices.
-		jsr 	DIMCreateOneLevel 			; create one at this level
-		;
-		sta 	NSMantissa0,x 				; set it as a return address as an integer
-		tya
-		sta 	NSMantissa1,x
-		stz 	NSMantissa2,x
-		stz 	NSMantissa3,x
-		stz 	NSStatus,x
-		stz 	NSExponent,x
+		lda 	NSMantissa0,x 				; number of dimensions
+		sta 	zTemp2
+		dex
+		phy
+		jsr 	DIMArray
 		ply
+		dex 								; drop the first dimension
 		.exitcmd
 
 _CXDRedefine:
-		ply 								; code pointer back, for the address in the message
 		.error_redefine
+
+; ************************************************************************************************
+;
+;		Read the slot address at Y, the first byte of <slot>. Returns zTemp0 = the slot,
+;		zTemp1 = what it holds, Y after <slot>, carry clear, Z set when the slot holds 0.
+;
+; ************************************************************************************************
+
+ArraySlot:
+		iny
+		.vaddress
+		phy
+		ldy 	#1
+		lda 	(zTemp0),y
+		sta 	zTemp1+1
+		lda 	(zTemp0)
+		sta 	zTemp1
+		ply
+		ora 	zTemp1+1
+		rts
+
+; ************************************************************************************************
+;
+;		Create the array of the slot zTemp0 in free memory. zTemp2 = number of dimensions, X = the
+;		last of them on the stack, Y after <slot>. Returns X = the first dimension.
+;
+; ************************************************************************************************
+
+DIMArray:
+		dey
+		dey
+		lda 	(codePtr),y 				; the opcode has the type in bits 5 and 4
+		asl 	a
+		and 	#NSSTypeMask+NSSIInt16
+		sta 	dimType
+		lda 	availableMemory 			; the array starts here. Write its offset to the slot.
+		sta 	(zTemp0)
+		lda 	availableMemory+1
+		sec
+		sbc 	variableStartPage
+		ldy 	#1
+		sta 	(zTemp0),y
+		txa
+		sec
+		sbc 	zTemp2
+		tax
+		inx
+		lda 	zTemp2 						; fall through
 
 ; ************************************************************************************************
 ;
@@ -2153,7 +2187,6 @@ _DCOLNoCarry:
 		lda 	zTemp0+1
 		jsr 	DIMWriteByte
 		lda 	dimType 					; get type information
-		and 	#$7F
 		cpy 	#1
 		beq 	_DCOLNoSubLevel
 		ora 	#$80 						; set sublevel bit if there is one.
@@ -2269,9 +2302,7 @@ DIMWriteElement:
 		ldx	 	#2 							; work out size is 2 or 6
 		cpy 	#1 							; do we have a sub level, if so 2.
 		bne 	_DIMWENotFloat
-		lda 	dimType 					
-		and 	#NSSTypeMask+NSSIInt16
-		cmp 	#NSSIFloat
+		lda 	dimType 					; 0 is float
 		bne 	_DIMWENotFloat
 		ldx 	#6
 _DIMWENotFloat:

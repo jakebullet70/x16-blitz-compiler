@@ -278,13 +278,23 @@ Two decisions to take at the keyboard:
 
 ## Bugs
 
-### An array used while its DIM has not run stops the program -- OPEN, raised 2026-12-26
+### OUT OF MEMORY in a DIM gives a wrong address -- OPEN, raised 2026-12-26
 
-`IF BIG THEN DIM A(100)` and then `A(5)=1` with `BIG` 0 stops with `BAD ARRAY INDEX`. X16 BASIC
-dimensions the array to 0..10. The same happens after a `CLR`, until the `DIM` runs again. An array
-that has no `DIM` in the program is right.
+A `DIM` that does not fit stops with `OUT OF MEMORY`, and the address after the `@` is not that of the
+`DIM`. A program that fails on its first lines prints `@ $0004` in build 137 and `@ $0000` in build 138.
+`GPC.ERR` can then name another line.
 
-`docs/memory/second-dim-and-clr.md` has the cause and the estimate.
+`RuntimeErrorHandler` takes the address from `codePtr` plus Y. `DIMWriteByte`
+(`source/runtime/source/commands/dim.asm`) raises the error while Y holds the number of index levels.
+`CommandXDIM` and `_ACCreate` save the real Y on the stack, not in a variable.
+
+### An array used while its DIM has not run -- FIXED 2026-12-26, raised 2026-12-26
+
+`IF BIG THEN DIM A(100)` and then `A(5)=1` with `BIG` 0 stopped with `BAD ARRAY INDEX`, or wrote over
+other variables with no error. Runtime build 138 creates an array 0..10 at its first use, as X16 BASIC
+does. The limit of 32 arrays with no `DIM` is gone.
+
+`docs/memory/second-dim-and-clr.md` has the details.
 
 ### A second DIM of the same array raises no error — FIXED 2026-12-26, raised 2026-10-04
 

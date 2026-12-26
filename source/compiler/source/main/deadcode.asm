@@ -452,8 +452,7 @@ _DUCDone:
 ;		and zTemp0, which neither branch writer touches in pass one.
 ;
 ;		.gotoz is the skip over an IF ... THEN statement. It goes to the next line, which the
-;		falls-through bit already says, so it is not an edge. Line $FFFF is the implicit-DIM
-;		prologue, which is compiler output rather than a line anyone wrote.
+;		falls-through bit already says, so it is not an edge.
 ;
 ; ************************************************************************************************
 
@@ -467,10 +466,6 @@ DCRecordLineBranch:
 _DRLDone:
 		rts
 _DRLEdge:
-		lda 	branchTarget
-		and 	branchTarget+1
-		cmp 	#$FF
-		beq 	_DRLDone
 		lda 	#$00
 		bra 	DCAppendEdge
 

@@ -28,17 +28,18 @@
 ;		and driven with GP.CALL, or with a GP.ASM block, instead of each having to become its
 ;		own keyword or not exist. GP.SORT is now the first and largest example of exactly that.
 ;
-;		It is AnyArrayCompile's path with the value RETURNED rather than consumed.
+;		AnyArrayCompile writes 0 ARRAY1 <slot> in front of this, which dimensions the array when
+;		that has not been done and pushes the offset of element zero. variableStartPage makes
+;		it an address.
 ;
-;		Returns base + variableStartPage*256 + 3, skipping the 3-byte header, so the answer is
-;		element zero and not the count word. THE HEADER IS STILL THERE and is worth knowing
+;		The answer is element zero and not the count word. THE HEADER IS STILL THERE and is worth knowing
 ;		about: count low, count high, then the type byte, at -3, -2 and -1. SORT.INC.BL reads
 ;		its element count and rejects a float array from exactly those three bytes.
 ;
 ;		Stride is the caller's business: 2 bytes for a string (a pointer to its block) and 6
 ;		for a number.
 ;
-;		Multi-dimensional arrays are REJECTED, because the elements are not a flat run -- they
+;		Multi-dimensional arrays are REJECTED, by ARRAY1, because the elements are not a flat run -- they
 ;		are pointers to sub-levels, so an address into one would be used as data and corrupt
 ;		silently.
 ;
@@ -53,35 +54,11 @@
 
 UnaryGPArrPtr: ;; [!gp.arrptr]
 		.entercmd
-		phy
-		lda 	NSMantissa0,x 				; the base arrives as an OFFSET, so the high byte
-		sta 	zTemp0 						; needs variableStartPage adding to make it real
-		lda 	NSMantissa1,x
+		lda 	NSMantissa1,x 				; the offset of element 0, from ARRAY1
 		clc
 		adc 	variableStartPage
-		sta 	zTemp0+1
-		;
-		ldy 	#2 							; bit 7 of the type byte = sub-arrays below this level
-		lda 	(zTemp0),y
-		bmi 	_GAPBad
-		;
-		clc 								; step over the 3-byte header to element zero
-		lda 	zTemp0
-		adc 	#3
-		sta 	NSMantissa0,x
-		lda 	zTemp0+1
-		adc 	#0
 		sta 	NSMantissa1,x
-		stz 	NSMantissa2,x 				; and retype it from an int16 reference to a plain
-		stz 	NSMantissa3,x 				; number, exactly as GP.STRPTR does
-		stz 	NSExponent,x
-		stz 	NSStatus,x 					; NSSIFloat is $00, so this also clears the sign
-		ply
 		.exitcmd
-
-_GAPBad:
-		ply 								; code pointer back before raising, or the address in
-		.error_index 						; the message is a fixed meaningless one
 
 		.send 	code
 

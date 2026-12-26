@@ -327,7 +327,7 @@ _BRBankFree:
 		;		A LINE NUMBER THAT IS NOT A LINE. RegionSwitch walks the layout looking for the
 		;		line each region opens and closes on, and text opens on none -- so it is given
 		;		$FFFE, which is above every line BASLOAD writes and is neither the end marker
-		;		($FE00) nor the implicit-DIM prologue ($FFFF).
+		;		($FE00) nor the end of the table ($FFFF).
 		;
 		lda 	#$FE
 		sta 	gpBankLinesIn,y
