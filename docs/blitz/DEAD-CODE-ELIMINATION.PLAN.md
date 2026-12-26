@@ -158,7 +158,7 @@ row below.
 | `DEF FN` | `CompileGotoEOL`, the skip over the body | the next line |
 | `FN name(…)` | `evaluate/term/functions.asm:67` | the `DEF FN` line |
 | `GP.SUB`, `GP.FN` | `commands/gpdefproc.asm` | the line holding the first statement after `GP.DEFPROC` |
-| the prologue jump | `WriteBranchTo`, target `$FFFF` | ignored |
+| the prologue call, at the start and after each `CLR` | `WriteBranchTo`, target `$FFFF` | ignored |
 
 - An edge from a reached or retained line marks its target reached.
 - `RESTORE` and `GOTOCMD_Z` may miss an exact line (`goto.asm:475-479`). Their target is the first
@@ -349,14 +349,12 @@ Bits only ever turn on, so the sweep ends. Each backward branch in a chain costs
 
 ### 3.7 Skipping in passes one and two
 
-At `MainCompileLoop`, after `GetLineNumber` and the `implicitDimFirst` capture and before
-`RegionSwitch` and `STRMarkLine` (`main/compiler.asm:132-144`): if the ordinal is removed,
-`jmp MainCompileLoop`.
+At `MainCompileLoop`, after `GetLineNumber` and before `RegionSwitch` and `STRMarkLine`
+(`main/compiler.asm:132-147`): if the ordinal is removed, `jmp MainCompileLoop`.
 
 - A skipped line gets no line-table entry, no line marker, no code and no variables.
 - Both passes skip the same lines, so `STRMarkLine`'s compare, the emit sum, `BlockEndCheck` and
   `AsmFlushPool` still agree.
-- The first line is a root, so `implicitDimFirst` always names a kept line.
 - When a `GP.ASM` line is removed, its body and `GP.ENDASM` lines arrive at `MainCompileLoop` as
   ordinary lines. They carry the same removed bit, so they skip too.
 

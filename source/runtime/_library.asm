@@ -922,20 +922,13 @@ AbsoluteTOS:	;; [abs]
 
 ; ************************************************************************************************
 ;
-;					Command which receives limit of variable memory
+;			Command which holds the limit of variable memory. ClearMemory reads its operand.
 ;
 ; ************************************************************************************************
 
 CommandVarSpace: ;; [.varspace]
 		.entercmd
-		
-		lda 	(codePtr),y					; 3 byte opcode, which is 'free' memory in variable area.
-		sta 	availableMemory
-		iny 
-		lda 	(codePtr),y
-		clc 
-		adc 	variableStartPage			; offset to actual address.
-		sta 	availableMemory+1
+		iny 								; 3 byte opcode
 		iny
 
 		.exitcmd
@@ -1655,6 +1648,20 @@ _ClearLoop1:
 		cmp 	storeEndHigh
 		bne 	_ClearLoop1
 		;
+		;		The arrays start again above the variables. A program opens with .varspace, whose
+		;		operand is the size of the variables.
+		;
+		lda 	runtimeHigh 							; zTemp0 is still page aligned
+		sta 	zTemp0+1
+		ldy 	#1
+		lda 	(zTemp0),y
+		sta 	availableMemory
+		iny
+		lda 	(zTemp0),y
+		clc
+		adc 	variableStartPage
+		sta 	availableMemory+1
+		;
 		;		Initialise string storage space.
 		;
 		;		This used to put the ceiling a QUARTER of the workspace below the top, under the
@@ -2076,9 +2083,18 @@ CommandDeferredError: ;; [.deferror]
 ;
 ; ************************************************************************************************
 
+;		The compiler writes the store to the array's slot straight after DIM. The slot holds 0
+;		until the array is dimensioned.
+;
 CommandXDIM: ;; [!dim]
 		.entercmd
 		phy
+		iny 								; the slot, out of the store that follows
+		.vaddress
+		ldy 	#1
+		lda 	(zTemp0)
+		ora 	(zTemp0),y
+		bne 	_CXDRedefine
 		jsr 	GetInteger8Bit 				; get the type we are building for (bits 6 & 5)
 		sta 	dimType
 		dex 								; this is the number of indices
@@ -2100,6 +2116,10 @@ CommandXDIM: ;; [!dim]
 		stz 	NSExponent,x
 		ply
 		.exitcmd
+
+_CXDRedefine:
+		ply 								; code pointer back, for the address in the message
+		.error_redefine
 
 ; ************************************************************************************************
 ;

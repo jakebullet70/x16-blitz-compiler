@@ -48,6 +48,20 @@ _ClearLoop1:
 		cmp 	storeEndHigh
 		bne 	_ClearLoop1
 		;
+		;		The arrays start again above the variables. A program opens with .varspace, whose
+		;		operand is the size of the variables.
+		;
+		lda 	runtimeHigh 							; zTemp0 is still page aligned
+		sta 	zTemp0+1
+		ldy 	#1
+		lda 	(zTemp0),y
+		sta 	availableMemory
+		iny
+		lda 	(zTemp0),y
+		clc
+		adc 	variableStartPage
+		sta 	availableMemory+1
+		;
 		;		Initialise string storage space.
 		;
 		;		This used to put the ceiling a QUARTER of the workspace below the top, under the

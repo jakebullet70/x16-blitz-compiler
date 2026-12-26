@@ -102,9 +102,9 @@
 ;
 	.byte	$07,$80,$00,$20,33501 & $FF,33501 >> 8,$06
 ;
-;	CLR    X:CommandClrCompile T N
+;	CLR    T X:CommandClrCompile N
 ;
-	.byte	$0a,$9c,$00,$03,CommandClrCompile & $FF,CommandClrCompile >> 8,$20,32989 & $FF,32989 >> 8,$06
+	.byte	$0a,$9c,$00,$20,32989 & $FF,32989 >> 8,$03,CommandClrCompile & $FF,CommandClrCompile >> 8,$06
 ;
 ;	GP.DO    X:OptionalNumberCompile T X:BlockDepthUp N
 ;

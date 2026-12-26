@@ -278,14 +278,18 @@ Two decisions to take at the keyboard:
 
 ## Bugs
 
-### A second DIM of the same array raises no error -- OPEN, raised 2026-10-04
+### An array used while its DIM has not run stops the program -- OPEN, raised 2026-12-26
 
-X16 BASIC stops a second `DIM` of an array that is already dimensioned with `?REDIM'D ARRAY
-ERROR`. GPC runs it without an error. What the second `DIM` does to the array and to the
-workspace is not measured yet.
+`IF BIG THEN DIM A(100)` and then `A(5)=1` with `BIG` 0 stops with `BAD ARRAY INDEX`. X16 BASIC
+dimensions the array to 0..10. The same happens after a `CLR`, until the `DIM` runs again. An array
+that has no `DIM` in the program is right.
 
-To check: what the runtime does on the second `DIM`, whether the compiler can see the same
-name dimensioned twice, and that the fix raises the same error as the ROM.
+`docs/memory/second-dim-and-clr.md` has the cause and the estimate.
+
+### A second DIM of the same array raises no error — FIXED 2026-12-26, raised 2026-10-04
+
+Runtime build 137 raises `ARRAY REDEFINED` when a `DIM` runs on an array that is already
+dimensioned. See `docs/memory/second-dim-and-clr.md`.
 
 ### BASLOAD variable names: one pool per kind — FIXED 2026-10-06
 

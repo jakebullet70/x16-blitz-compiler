@@ -14,20 +14,13 @@
 
 ; ************************************************************************************************
 ;
-;					Command which receives limit of variable memory
+;			Command which holds the limit of variable memory. ClearMemory reads its operand.
 ;
 ; ************************************************************************************************
 
 CommandVarSpace: ;; [.varspace]
 		.entercmd
-		
-		lda 	(codePtr),y					; 3 byte opcode, which is 'free' memory in variable area.
-		sta 	availableMemory
-		iny 
-		lda 	(codePtr),y
-		clc 
-		adc 	variableStartPage			; offset to actual address.
-		sta 	availableMemory+1
+		iny 								; 3 byte opcode
 		iny
 
 		.exitcmd

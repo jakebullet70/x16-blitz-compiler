@@ -117,18 +117,12 @@ CompilePass:
 		lda 	pass1VarSpace+1
 		jsr 	WriteCodeByte
 		;
-		;		Emit the jump to the implicit-DIM prologue. The prologue lives at line $FFFF
-		;		(emitted at the end); it dimensions every undimensioned array and then jumps to
-		;		the first real line. It is emitted whether or not any arrays need it -- with none
-		;		it is just a jump straight back -- because we don't yet know if the program has
-		;		any. VARSPACE has already run, so the array allocator (availableMemory) is set up
-		;		by the time the prologue executes.
+		;		Emit the call of the implicit-DIM prologue. The prologue lives at line $FFFF
+		;		(emitted at the end); it dimensions every undimensioned array and returns. It is
+		;		emitted whether or not any arrays need it -- with none it is just a RETURN --
+		;		because we don't yet know if the program has any.
 		;
-		lda 	#$FF 						; -> line $FFFF (the prologue)
-		sta 	branchTarget
-		sta 	branchTarget+1
-		lda 	#PCD_CMD_GOTO
-		jsr 	WriteBranchTo
+		jsr 	CommandClrCompile
 		;
 		;		Main compilation loop
 		;
@@ -145,12 +139,6 @@ _MCLLineRead: 								; dead-code hooks went in
 		;
 		jsr 	GetLineNumber 				; get line # (=> A low, Y high)
 		;
-		ldx 	implicitDimFirstSet 		; remember the first real line: the implicit-DIM prologue
-		bne 	_MCLHaveFirst 				; jumps back here when it has finished. (A/Y untouched.)
-		inc 	implicitDimFirstSet
-		sta 	implicitDimFirst
-		sty 	implicitDimFirst+1
-_MCLHaveFirst:
 		jsr 	DCSkipLine 					; passes one and two: a line pass zero found nothing
 		bcc 	_MCLKeepLine 				; reaches is read past, with the lines it swallowed,
 		jmp 	MainCompileLoop 			; before it is marked
@@ -318,19 +306,14 @@ _SCEClosed:
 		jsr 	WriteCodeByte
 		;
 		;		The implicit-DIM prologue. Unreachable by fall-through (the END above stops first);
-		;		entered only by the GOTO $FFFF that StartCompiler emitted at the very top. It
-		;		dimensions every undimensioned array, then jumps back to the first real line.
+		;		entered only by the GOSUB $FFFF that CommandClrCompile writes at the very top and
+		;		after every CLR. It dimensions every undimensioned array, then returns.
 		;
 		lda 	#$FF 						; prologue line = $FFFF (the largest line, marked last, so it
 		ldy 	#$FF 						; is also the $FF end-of-table sentinel STRFindLine expects)
 		jsr 	STRMarkLine
 		jsr 	EmitImplicitDims
-		lda 	implicitDimFirst 			; return to the first real line (or to the END marker
-		sta 	branchTarget 				; at $FE00 if the program has none)
-		lda 	implicitDimFirst+1
-		sta 	branchTarget+1
-		lda 	#PCD_CMD_GOTO
-		jsr 	WriteBranchTo
+		.keyword PCD_RETURN
 		;
 		lda 	#$FF 						; add end marker
 		jsr 	WriteCodeByte
@@ -527,18 +510,11 @@ ResetPassState:
 											; so left stale it writes a dead byte into a non-banked
 											; object that MOVES when the compiler's own size changes.
 		stz 	implicitDimCount
-		stz 	implicitDimFirstSet
-		stz 	clrCheckpoint 				; no CLR compiled yet -> no array is re-DIMmable
-		stz 	clrCheckpoint+1
 		stz 	deferErrors 				; not deferring compile errors until a statement arms it
 		stz 	gpcCodeSeen 				; no statement yet but REMs
 		stz 	gpcDebugOpen 				; no debug region open
 		stz 	deferCount 					; and the report is this pass's, because dead-code removal
 											; can leave a deferred line out of the final program
-		lda 	#$00 						; default return target $FE00 (the END marker) so an
-		sta 	implicitDimFirst 			; empty program's prologue just exits cleanly.
-		lda 	#$FE
-		sta 	implicitDimFirst+1
 		;
 		;		GP.ASM. The blob pool is rebuilt from scratch by each pass, and only pass two's
 		;		reaches the object -- pass one's is stepped over in the checksum, which is what
@@ -1041,10 +1017,6 @@ pass1VarSpace:								; what the variables came to -- zero while pass one is
 ;		user code) dimensions them all once. See EmitImplicitDims and _GRTArray.
 ;
 implicitDimCount:							; number of undimensioned arrays registered
-		.fill 	1
-implicitDimFirst:							; first real line number = where the prologue returns to
-		.fill 	2
-implicitDimFirstSet:						; nonzero once implicitDimFirst has been captured
 		.fill 	1
 implicitDimIdx:								; scratch: byte offset into the list while emitting
 		.fill 	1

@@ -18,9 +18,18 @@
 ;
 ; ************************************************************************************************
 
+;		The compiler writes the store to the array's slot straight after DIM. The slot holds 0
+;		until the array is dimensioned.
+;
 CommandXDIM: ;; [!dim]
 		.entercmd
 		phy
+		iny 								; the slot, out of the store that follows
+		.vaddress
+		ldy 	#1
+		lda 	(zTemp0)
+		ora 	(zTemp0),y
+		bne 	_CXDRedefine
 		jsr 	GetInteger8Bit 				; get the type we are building for (bits 6 & 5)
 		sta 	dimType
 		dex 								; this is the number of indices
@@ -42,6 +51,10 @@ CommandXDIM: ;; [!dim]
 		stz 	NSExponent,x
 		ply
 		.exitcmd
+
+_CXDRedefine:
+		ply 								; code pointer back, for the address in the message
+		.error_redefine
 
 ; ************************************************************************************************
 ;
