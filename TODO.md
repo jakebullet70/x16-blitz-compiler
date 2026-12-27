@@ -280,8 +280,7 @@ Two decisions to take at the keyboard:
 
 ### Errors X16 BASIC raises and GPC does not -- OPEN, raised 2026-12-26
 
-GPC runs on past each of these. Measured on R49 with one program each. `CMD 5` with channel 5 not open does stop
-in GPC, but at the next `PRINT` and with that line's address.
+GPC runs on past each of these. Measured on R49 with one program each.
 
 | statement | X16 BASIC |
 |---|---|
@@ -289,22 +288,28 @@ in GPC, but at the next `PRINT` and with that line's address.
 | `Z=NOT 70000` | `?ILLEGAL QUANTITY ERROR` |
 | `Z=EXP(999)` | `?OVERFLOW ERROR` |
 | `READ A` with `DATA ABC` | `?SYNTAX ERROR` in the `DATA` line |
-| `CMD 5` with channel 5 not open | `?FILE NOT OPEN ERROR` |
 
-### `CMD 5` with nothing after it sends no empty line -- OPEN, raised 2026-12-26
+### `CMD` stays on after `PRINT#` and `INPUT#` -- OPEN, raised 2026-12-27
 
-X16 BASIC sends an empty line to the file. `CommandCMD` in `x16_cmd.asm` calls the `PRINT` code only when a comma
-follows. `CMD 5,` sends the empty line in both, and `CMD 5,;` sends none in both.
+In X16 BASIC a `PRINT#` or an `INPUT#` ends `CMD`, and the next `PRINT` goes to the screen. In GPC the next `PRINT`
+still goes to the file. `CLOSE` of the file ends `CMD` in both, so `PRINT#5:CLOSE 5` does the same in both.
 
 ### `GET#` from the keyboard device waits for a line -- OPEN, raised 2026-12-26
 
 `OPEN 1,0:GET#1,X$` gives an empty string in X16 BASIC when no key is waiting. GPC reads the channel with `CHRIN`,
 which waits until a line is typed.
 
+### `CMD 5` with nothing after it sends no empty line -- FIXED 2026-12-27, raised 2026-12-26
+
+X16 BASIC sends an empty line to the file. `CommandCMD` in `x16_cmd.asm` called the `PRINT` code only when a comma
+followed. It now asks for a comma or the end of the statement, with `CheckChannelComma` in `genexec.asm`, and
+always calls the `PRINT` code. `CMD 5` with channel 5 not open stops at the `CMD`, no longer at the next `PRINT`,
+and `CMD 5;` is a syntax error as in X16 BASIC. The runtime is not changed.
+
 ### `PRINT#5` with nothing after it is a syntax error -- FIXED 2026-12-26, raised 2026-12-26
 
 The compiler asked for a comma after every channel, so it reported `1 STATEMENT NOT COMPILED` and the program
-stopped there with `SYNTAX ERROR`. `ChannelPrefix` in `genexec.asm` leaves the comma out when the statement ends
+stopped there with `SYNTAX ERROR`. `CheckChannelComma` in `genexec.asm` leaves the comma out when the statement ends
 at the channel, and `PRINT#5` sends an empty line as in X16 BASIC. `INPUT#5`, `GET#5`, `LINPUT#5` and `BINPUT#5`
 with nothing after them are still syntax errors, as in X16 BASIC. The runtime is not changed.
 

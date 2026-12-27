@@ -16,8 +16,8 @@ KERNAL's table. The address is that of the statement.
 - **`LKUPLA` clears `ST`.** The compiler emits `[setchannel]` in front of the statement and again after it.
   The check runs only in front, where the channel to go back to is on the float stack and X is 0. A
   check after the statement clears the `ST` of a read while `CMD` is on.
-- `CMD n` has X at `$FF`, like the `[setchannel]` after a statement, so it is not checked. The next `PRINT`
-  raises the error, with the address of the `PRINT`.
+- `CMD n` has X at `$FF`, like the `[setchannel]` after a statement, so it is not checked. The empty line or
+  the text that `CMD` sends raises the error. `CMD n,;` sends nothing, and the next `PRINT` raises it.
 - Channel 0 is the keyboard and the screen in GPC, and is not checked. ROM BASIC refuses it.
 - An `OPEN` of a file that does not exist stays in the table, so reading the command channel to see whether
   a file exists works as in ROM BASIC.
@@ -37,8 +37,8 @@ its size. In jiffies, build 139 and 140:
 **The trap in the test:** an emulator that gets its commands as typed text feeds the read, and the program
 goes on as if nothing were wrong. Start the program with `-prg C.PRG -run` and type nothing.
 
-**Still open, in `TODO.md`:** `GET#` on a file opened on device 0 waits for a typed line, and `CMD 5` with
-nothing after it sends no empty line.
+**Still open, in `TODO.md`:** `GET#` on a file opened on device 0 waits for a typed line, and `CMD` stays on
+after `PRINT#` and `INPUT#`.
 
 Related: [[file-io-error-in-gpdo-key-loop]], [[error-address-is-codeptr-plus-y]],
 [[print-and-screen-drop-the-input-channel]].

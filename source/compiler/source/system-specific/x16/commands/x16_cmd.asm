@@ -21,13 +21,8 @@
 CommandCMD:
 		lda 	#PCD_SETCHANNEL 			; set the channel to this now forever.
 		jsr 	WriteCodeByte
-		jsr 	LookNextNonSpace 			; followed by a , ?
-		cmp 	#","
-		bne 	_CCMDExit
-		jsr 	GetNext 					; consume comma.
-		jsr 	CommandPRINT 				; do the print code
-_CCMDExit:
-		rts		
+		jsr 	CheckChannelComma 			; check , or the end follows.
+		jmp 	CommandPRINT 				; do the print code
 		.send code
 
 ; ************************************************************************************************
