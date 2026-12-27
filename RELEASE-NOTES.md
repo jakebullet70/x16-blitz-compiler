@@ -1,14 +1,20 @@
-# GPC 1.2.4 release notes
+# GPC 1.2.5 release notes
 
-GPC 1.2.4 fixes seven bugs of 1.2.3. The keywords, the library and the
-samples are those of 1.2.0.
+GPC 1.2.5 fixes one bug of 1.2.4, in the assembler of `GP.ASM` blocks. The
+keywords, the library and the samples are those of 1.2.0.
 
-- Download: `gpc-release-1.2.4.zip`.
+- Download: `gpc-release-1.2.5.zip`.
 - Target: X16 ROM R49.
-- Runtime: build 140.
+- Runtime: build 140, as in 1.2.4.
 
 `README.md` covers using the compiler. `GPC-BASIC/GP-BASIC.md` is the
 manual for the language and the library.
+
+## Fixed in 1.2.5
+
+- A label in a `GP.ASM` block can start with `A`. In 1.2.4 `BNE ACLP`,
+  `JSR ADDUP` and `LDA ARRAY` stopped the compile with `SYNTAX ERROR`. A bare
+  `A`, as in `ASL A`, is still the accumulator.
 
 ## Fixed in 1.2.4
 
@@ -78,6 +84,11 @@ manual for the language and the library.
 - `INPUT#` past the end of a file, or on a file that does not exist, gives
   `""` or 0, and `ST` tells why. In 1.2.0 the program hung.
 
+## Upgrading from 1.2.4
+
+- Replace `GPC.BIN`. The runtime and image files are those of 1.2.4.
+- A program compiled with 1.2.4 needs no recompile.
+
 ## Upgrading from 1.2.3, 1.2.2, 1.2.1 or 1.2.0
 
 - Replace every file. The runtime and image files are now
@@ -123,7 +134,7 @@ before 1.2.0. Versions 1.0.0 and 1.1.0 went to testers only.
 - GPC.HELP, the manual on the X16.
 - More room for code. The largest `LOW CODE`:
 
-  | Build | 0.9.114 | 1.2.4 |
+  | Build | 0.9.114 | 1.2.5 |
   | --- | --- | --- |
   | self-contained, `CORE` | 18,432 | 22,272 |
   | self-contained, `GPBASIC` | - | 20,736 |
@@ -363,9 +374,6 @@ Every sample carries its runtime and runs from its own folder, under
 - `SLEEP n` waits n ticks of the 60 Hz clock. ROM BASIC waits n+1 frames.
   `SLEEP 0` and a bare `SLEEP` return at once, where ROM BASIC waits for the
   next frame. Write `SLEEP 1`.
-- Inside a `GP.ASM` block, an operand that names a label starting with `A`
-  stops the compile with `PASS 1 SYNTAX ERROR`. `ASL A` is unaffected. Start
-  the label with another letter.
 - A `GP.ASM` `{VAR}` with a sigil or an array needs a `.SYM` from
   BASLOAD-GPC. Under ROM BASLOAD, `{N%}`, `{N$}`, `{N()}` and `{N%()}` stop
   the compile with `UNKNOWN VARIABLE IN {}`. A plain `{N}` works under

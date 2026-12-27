@@ -107,9 +107,9 @@
 .
 =EXAMPLE PROGRAM
 .
->178|BMXVIEW.EXP.BL  a BMX bitmap viewer, in about thirty lines
->176|BMXPAL.EXP.BL
->177|BMXSPD.EXP.BL
+>177|BMXVIEW.EXP.BL  a BMX bitmap viewer, in about thirty lines
+>175|BMXPAL.EXP.BL
+>176|BMXSPD.EXP.BL
 .
 =SEE ALSO
 .

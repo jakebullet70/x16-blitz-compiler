@@ -80,5 +80,5 @@
 .
 =EXAMPLE PROGRAM
 .
->182|ISO.EXP.BL  GP.PRINTAT and GP.BOX in ISO mode
->192|SCREEN.EXP.BL  the GP.BASIC text drawing set
+>181|ISO.EXP.BL  GP.PRINTAT and GP.BOX in ISO mode
+>191|SCREEN.EXP.BL  the GP.BASIC text drawing set

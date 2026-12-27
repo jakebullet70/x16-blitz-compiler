@@ -1194,7 +1194,7 @@ after `GP.ENDASM`.
 
 A label is `name:`, alone on a line or in front of an instruction; six characters are significant.
 Labels belong to their block — the same name in two blocks is two different labels, and neither can
-branch to the other.
+branch to the other. A label cannot be named `A`: a bare `A` operand is the accumulator.
 
 ```basic
 #REM 1
@@ -4620,17 +4620,6 @@ stops with `?REDIM'D ARRAY ERROR`. The first use of an array that has no `DIM` y
 
 **Do this** — put each `DIM` at the start of the program, where it runs once. `CLR` gives the arrays
 back, and a `DIM` after it is allowed.
-
-#### A GP.ASM label starting with A will not assemble
-
-Inside a `GP.ASM` block, an operand that names a label starting with the letter `A` stops the
-compile with `PASS 1 SYNTAX ERROR`. `BNE ACLP`, `JSR ADDUP` and `LDA ARRAY` all fail. The error
-names the line that uses the label, not the line that defines it. A bare `A` operand, as in
-`ASL A`, is unaffected.
-
-The operand parser takes a leading `A` as the accumulator.
-
-**Do this** — start the label with any other letter.
 
 #### {VAR} with a sigil or an array needs BASLOAD-GPC
 

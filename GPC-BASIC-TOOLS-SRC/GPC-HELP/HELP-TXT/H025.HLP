@@ -61,7 +61,8 @@
 .
 .A label is name:, alone on a line or in front of an instruction; six
 .characters are significant. Labels belong to their block -- the same name in
-.two blocks is two different labels, and neither can branch to the other.
+.two blocks is two different labels, and neither can branch to the other. A
+.label cannot be named A: a bare A operand is the accumulator.
 .
 :#REM 1
 :GP.ASM
@@ -188,7 +189,7 @@
 .
 =EXAMPLE PROGRAM
 .
->175|ASM.EXP.BL  GP.ASM / GP.ENDASM, inline 65C02 assembly
+>174|ASM.EXP.BL  GP.ASM / GP.ENDASM, inline 65C02 assembly
 .
 =SEE ALSO
 .

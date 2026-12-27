@@ -19,8 +19,8 @@ Forked from Paul Robson's original:
 
 ## What's new
 
-[RELEASE-NOTES.md](RELEASE-NOTES.md) lists what 1.2.1 to 1.2.4 fix, every
-change since 0.9.114, and how to move an older program to 1.2.4.
+[RELEASE-NOTES.md](RELEASE-NOTES.md) lists what 1.2.1 to 1.2.5 fix, every
+change since 0.9.114, and how to move an older program to 1.2.5.
 
 ## What is in the zip
 
@@ -159,7 +159,7 @@ go](#where-the-runtime-files-go)).
 The engine prints its name and version, then the two file names:
 
 ```text
-GPC SQUEALING... V1.2.4
+GPC SQUEALING... V1.2.5
 IN:  DIR.PRG
 OUT: C.DIR.PRG
 ```
@@ -496,11 +496,6 @@ TOKENISING HELLO.BASL ...
   in a compiled program, where ROM BASIC waits for the next frame. A loop
   paced by a bare `SLEEP` runs unpaced, with no error. Write `SLEEP 1`, which
   waits for the next frame.
-- Inside a `GP.ASM` block, an operand that names a label starting with the
-  letter `A` stops the compile with `PASS 1 SYNTAX ERROR`. `BNE ACLP`,
-  `JSR ADDUP` and `LDA ARRAY` all fail. The error names the line that uses
-  the label, not the line that defines it. A bare `A` operand, as in `ASL A`,
-  is unaffected. Start the label with any other letter.
 - A `GP.ASM` `{VAR}` with a sigil or an array needs a `.SYM` from
   BASLOAD-GPC. ROM BASLOAD's symbol file records names without the sigil,
   so `{N%}`, `{N$}`, `{N()}` and `{N%()}` stop the compile with

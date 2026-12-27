@@ -22,8 +22,5 @@ the `A` with `ConvertHexStyle`: a digit or a letter makes the operand a label.
 **The check:** compile a block with labels starting with `A`, and again with `Q` in place of the `A`. The two
 objects have the same bytes, because labels are not in the object.
 
-`README.md`, `RELEASE-NOTES.md` and `GPC-BASIC/GP-BASIC.md` list the bug as a known issue. The entries go at
-the next release.
-
-Related: [[gpasm-implementation-status]], [[gpasm-fixups-retired-by-two-passes]],
+Related: [[release-1-2-5-progress]], [[gpasm-implementation-status]], [[gpasm-fixups-retired-by-two-passes]],
 [[overlay-in-prg-research]].
