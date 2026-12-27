@@ -12,6 +12,10 @@ read the same order, so a full `make` stays consistent; a runtime or compiler bu
 and old objects break. Seen 2026-09-15: HANDLER-BANK step 12's reorder renumbered 10 opcodes (CHAR,
 PSET to RING, MOVSPR, SPRITE, SPRMEM), visible only in the regenerated `vectors.asm`.
 
+Taking a marker out does the same: build 141 dropped `[getchannel]`, every opcode above it moved down by
+one, and `RT_ABI` went from 25 to 26. Without that a shared program of 1.2.5 would use a build 141 runtime
+that is still in memory.
+
 **Why:** the renumbering does not show in the diff of the handler file.
 **How to apply:** to split a file's code across sections, open a section per handler rather than
 reorder. If handlers must move, change `RT_ABI` and rebuild the compiler and runtime together. See

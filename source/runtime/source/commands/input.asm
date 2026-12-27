@@ -203,7 +203,7 @@ _IGNExit:
 ; ************************************************************************************************
 
 InputChannelStatus:
-		lda 	currentChannel
+		lda 	inputChannel
 		beq 	_ICSExit
 		jsr 	X16_READST
 _ICSExit:
@@ -211,14 +211,16 @@ _ICSExit:
 
 ; ************************************************************************************************
 ;
-;								Print A if output channel is screen.
+;							Print A on the screen if input is the keyboard.
+;
+;		While CMD is on, the typed text goes to the screen and not to the file.
 ;
 ; ************************************************************************************************
 
 IGNLEchoIfScreen:
-		ldx 	currentChannel
+		ldx 	inputChannel
 		bne 	_IGNLEExit
-		jsr 	VectorPrintCharacter
+		jsr 	XPrintCharacterToChannel 	; X is 0, the screen
 _IGNLEExit:				
 		rts
 

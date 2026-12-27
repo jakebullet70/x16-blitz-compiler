@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-02T08:27:52.926Z
 ---
 
-**Re-measured 2026-12-26, build 140: 17 bytes left under `GPBase $3100`.** Build 139 had 36, build 138 51,
+**Re-measured 2026-12-27, build 141: 15 bytes left under `GPBase $3100`.** Build 140 had 17, build 139 36, build 138 51,
 build 137 79.
 
 **Re-measured 2026-12-25, build 136: 119 bytes left under `GPBase $3100`,** and 81 under

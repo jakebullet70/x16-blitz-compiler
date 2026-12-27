@@ -37,8 +37,7 @@ its size. In jiffies, build 139 and 140:
 **The trap in the test:** an emulator that gets its commands as typed text feeds the read, and the program
 goes on as if nothing were wrong. Start the program with `-prg C.PRG -run` and type nothing.
 
-**Still open, in `TODO.md`:** `GET#` on a file opened on device 0 waits for a typed line, and `CMD` stays on
-after `PRINT#` and `INPUT#`.
+**Still open, in `TODO.md`:** `GET#` on a file opened on device 0 waits for a typed line.
 
-Related: [[release-1-2-4-progress]], [[file-io-error-in-gpdo-key-loop]], [[error-address-is-codeptr-plus-y]],
+Related: [[cmd-and-the-two-channels]], [[release-1-2-4-progress]], [[file-io-error-in-gpdo-key-loop]], [[error-address-is-codeptr-plus-y]],
 [[print-and-screen-drop-the-input-channel]].

@@ -55,7 +55,7 @@ TOKENISE = os.path.join(ROOT, "bin", "tokenise.zip")
 #
 RTBASE            = 0x7700
 RTGPBASE          = 0x6F00
-RT_ABI            = 25
+RT_ABI            = 26
 PCODE_PAGE        = 0x09
 FRAME_STACK_PAGES = 8
 MIN_WS_PAGES      = 16

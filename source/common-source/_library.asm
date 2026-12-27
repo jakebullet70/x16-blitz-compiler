@@ -513,7 +513,11 @@ FrameStackPages = 8 						; 2K, ~125 frames
 ;		gp-runtime's gpbstr.asm, so every shifted opcode from gp.call up moved by one. A text bank
 ;		record gained a capacity byte in the same change.
 ;
-RT_ABI = 25 								; runtime ABI ordinal -> "GP25" magic (NOT the file name)
+;		25 -> 26 on 27th December 2026: [getchannel] is gone from the runtime's print.asm, because a statement
+;		with a channel always goes back to channel 0. Every unshifted opcode from [setchannel] up moved
+;		down by one, and with PCD_STARTSYSTEM the system tokens.
+;
+RT_ABI = 26 								; runtime ABI ordinal -> "GP26" magic (NOT the file name)
 
 ; ************************************************************************************************
 ;
@@ -677,9 +681,9 @@ error_toobig .macro
 PCD_STARTBINARY = $80
 PCD_ENDBINARY = $8d
 PCD_STARTCOMMAND = $8d
-PCD_ENDCOMMAND = $dd
-PCD_STARTSYSTEM = $dd
-PCD_ENDSYSTEM = $f6
+PCD_ENDCOMMAND = $dc
+PCD_STARTSYSTEM = $dc
+PCD_ENDSYSTEM = $f5
 
 PCD_PLUS             = $80 ; +
 PCD_MINUS            = $81 ; -
@@ -746,134 +750,133 @@ PCD_PEEK             = $bd ; peek
 PCD_PI               = $be ; pi
 PCD_POKE             = $bf ; poke
 PCD_POS              = $c0 ; pos
-PCD_GETCHANNEL       = $c1 ; getchannel
-PCD_SETCHANNEL       = $c2 ; setchannel
-PCD_PRINTCMD_N       = $c3 ; print.n
-PCD_PRINTCMD_S       = $c4 ; print.s
-PCD_READ             = $c5 ; read
-PCD_READDOLLAR       = $c6 ; read$
-PCD_RND              = $c7 ; rnd
-PCD_CONCAT           = $c8 ; concat
-PCD_SGN              = $c9 ; sgn
-PCD_PRINTCMD_TAB     = $ca ; print.tab
-PCD_PRINTCMD_POS     = $cb ; print.pos
-PCD_PRINTCMD_SPC     = $cc ; print.spc
-PCD_STRDOLLAR        = $cd ; str$
-PCD_LEFTDOLLAR       = $ce ; left$
-PCD_RIGHTDOLLAR      = $cf ; right$
-PCD_MIDDOLLAR        = $d0 ; mid$
-PCD_SWAP             = $d1 ; swap
-PCD_TI               = $d2 ; ti
-PCD_TIDOLLAR         = $d3 ; ti$
-PCD_USR              = $d4 ; usr
-PCD_VAL              = $d5 ; val
-PCD_CLOSE            = $d6 ; close
-PCD_EXIT             = $d7 ; exit
-PCD_DEBUG            = $d8 ; debug
-PCD_OPEN             = $d9 ; open
-PCD_SCREEN           = $da ; screen
-PCD_VPOKE            = $db ; vpoke
-PCD_VPEEK            = $dc ; vpeek
-PCD_CMD_SHIFT        = $dd ; .shift
-PCD_CMD_BYTE         = $de ; .byte
-PCD_CMD_WORD         = $df ; .word
-PCD_CMD_FLOAT        = $e0 ; .float
-PCD_CMD_STRING       = $e1 ; .string
-PCD_CMD_DATA         = $e2 ; .data
-PCD_CMD_GOTO         = $e3 ; .goto
-PCD_CMD_GOSUB        = $e4 ; .gosub
-PCD_CMD_GOTOCMD_Z    = $e5 ; .goto.z
-PCD_CMD_GOTOCMD_NZ   = $e6 ; .goto.nz
-PCD_CMD_VARSPACE     = $e7 ; .varspace
-PCD_CMD_RESTORE      = $e8 ; .restore
-PCD_CMD_FNGOSUB      = $e9 ; .fngosub
-PCD_CMD_DEFERROR     = $ea ; .deferror
-PCD_CMD_EXITDO       = $eb ; .exitdo
-PCD_CMD_CASENEXT     = $ec ; .casenext
-PCD_CMD_CASEEND      = $ed ; .caseend
-PCD_CMD_IFNEXT       = $ee ; .ifnext
-PCD_CMD_IFELSE       = $ef ; .ifelse
-PCD_CMD_UNWIND       = $f0 ; .unwind
-PCD_CMD_FNSAVE       = $f1 ; .fnsave
-PCD_CMD_FNRESTORE    = $f2 ; .fnrestore
-PCD_CMD_FNPUSH       = $f3 ; .fnpush
-PCD_CMD_FNPOP        = $f4 ; .fnpop
-PCD_CMD_BGOSUB       = $f5 ; .bgosub
-PCD_CLR              = $dd80 ; clr
-PCD_DIM              = $dd81 ; dim
-PCD_END              = $dd82 ; end
-PCD_GPCMD_ARRPTR     = $dd83 ; gp.arrptr
-PCD_GPCMD_BSTR       = $dd84 ; gp.bstr
-PCD_GPCMD_BSTRSET    = $dd85 ; gp.bstrset
-PCD_GPCMD_CALL       = $dd86 ; gp.call
-PCD_GPCMD_BOX        = $dd87 ; gp.box
-PCD_GPCMD_FILL       = $dd88 ; gp.fill
-PCD_GPCMD_PRINTAT    = $dd89 ; gp.printat
-PCD_GPCMD_COMP       = $dd8a ; gp.comp
-PCD_JOY              = $dd8b ; joy
-PCD_INT              = $dd8c ; int
-PCD_SQR              = $dd8d ; sqr
-PCD_LOG              = $dd8e ; log
-PCD_EXP              = $dd8f ; exp
-PCD_COS              = $dd90 ; cos
-PCD_SIN              = $dd91 ; sin
-PCD_TAN              = $dd92 ; tan
-PCD_ATN              = $dd93 ; atn
-PCD_LINPUT           = $dd94 ; linput
-PCD_BINPUT           = $dd95 ; binput
-PCD_LOAD             = $dd96 ; load
-PCD_BLOAD            = $dd97 ; bload
-PCD_BVLOAD           = $dd98 ; bvload
-PCD_VLOAD            = $dd99 ; vload
-PCD_BSAVE            = $dd9a ; bsave
-PCD_BVERIFY          = $dd9b ; bverify
-PCD_POWEROFF         = $dd9c ; poweroff
-PCD_RESET            = $dd9d ; reset
-PCD_REBOOT           = $dd9e ; reboot
-PCD_MOUSE            = $dd9f ; mouse
-PCD_MB               = $dda0 ; mb
-PCD_MX               = $dda1 ; mx
-PCD_MY               = $dda2 ; my
-PCD_MWHEEL           = $dda3 ; mwheel
-PCD_RPTDOLLAR        = $dda4 ; rpt$
-PCD_MOVSPR           = $dda5 ; movspr
-PCD_SPRITE           = $dda6 ; sprite
-PCD_SPRMEM           = $dda7 ; sprmem
-PCD_ST               = $dda8 ; st
-PCD_STOP             = $dda9 ; stop
-PCD_SYS              = $ddaa ; sys
-PCD_TDATA            = $ddab ; tdata
-PCD_TATTR            = $ddac ; tattr
-PCD_TILE             = $ddad ; tile
-PCD_TICMD_WRITE      = $ddae ; ti.write
-PCD_TIDOLLARCMD_WRITE = $ddaf ; ti$.write
-PCD_WAIT             = $ddb0 ; wait
-PCD_I2CPOKE          = $ddb1 ; i2cpoke
-PCD_I2CPEEK          = $ddb2 ; i2cpeek
-PCD_BANK             = $ddb3 ; bank
-PCD_SLEEP            = $ddb4 ; sleep
-PCD_FMINIT           = $ddb5 ; fminit
-PCD_FMNOTE           = $ddb6 ; fmnote
-PCD_FMDRUM           = $ddb7 ; fmdrum
-PCD_FMINST           = $ddb8 ; fminst
-PCD_FMVIB            = $ddb9 ; fmvib
-PCD_FMFREQ           = $ddba ; fmfreq
-PCD_FMVOL            = $ddbb ; fmvol
-PCD_FMPAN            = $ddbc ; fmpan
-PCD_FMPLAY           = $ddbd ; fmplay
-PCD_FMCHORD          = $ddbe ; fmchord
-PCD_FMPOKE           = $ddbf ; fmpoke
-PCD_PSGINIT          = $ddc0 ; psginit
-PCD_PSGNOTE          = $ddc1 ; psgnote
-PCD_PSGVOL           = $ddc2 ; psgvol
-PCD_PSGWAV           = $ddc3 ; psgwav
-PCD_PSGFREQ          = $ddc4 ; psgfreq
-PCD_PSGPAN           = $ddc5 ; psgpan
-PCD_PSGPLAY          = $ddc6 ; psgplay
-PCD_PSGCHORD         = $ddc7 ; psgchord
-PCD_CLS              = $ddc8 ; cls
-PCD_LOCATE           = $ddc9 ; locate
-PCD_COLOR            = $ddca ; color
+PCD_SETCHANNEL       = $c1 ; setchannel
+PCD_PRINTCMD_N       = $c2 ; print.n
+PCD_PRINTCMD_S       = $c3 ; print.s
+PCD_READ             = $c4 ; read
+PCD_READDOLLAR       = $c5 ; read$
+PCD_RND              = $c6 ; rnd
+PCD_CONCAT           = $c7 ; concat
+PCD_SGN              = $c8 ; sgn
+PCD_PRINTCMD_TAB     = $c9 ; print.tab
+PCD_PRINTCMD_POS     = $ca ; print.pos
+PCD_PRINTCMD_SPC     = $cb ; print.spc
+PCD_STRDOLLAR        = $cc ; str$
+PCD_LEFTDOLLAR       = $cd ; left$
+PCD_RIGHTDOLLAR      = $ce ; right$
+PCD_MIDDOLLAR        = $cf ; mid$
+PCD_SWAP             = $d0 ; swap
+PCD_TI               = $d1 ; ti
+PCD_TIDOLLAR         = $d2 ; ti$
+PCD_USR              = $d3 ; usr
+PCD_VAL              = $d4 ; val
+PCD_CLOSE            = $d5 ; close
+PCD_EXIT             = $d6 ; exit
+PCD_DEBUG            = $d7 ; debug
+PCD_OPEN             = $d8 ; open
+PCD_SCREEN           = $d9 ; screen
+PCD_VPOKE            = $da ; vpoke
+PCD_VPEEK            = $db ; vpeek
+PCD_CMD_SHIFT        = $dc ; .shift
+PCD_CMD_BYTE         = $dd ; .byte
+PCD_CMD_WORD         = $de ; .word
+PCD_CMD_FLOAT        = $df ; .float
+PCD_CMD_STRING       = $e0 ; .string
+PCD_CMD_DATA         = $e1 ; .data
+PCD_CMD_GOTO         = $e2 ; .goto
+PCD_CMD_GOSUB        = $e3 ; .gosub
+PCD_CMD_GOTOCMD_Z    = $e4 ; .goto.z
+PCD_CMD_GOTOCMD_NZ   = $e5 ; .goto.nz
+PCD_CMD_VARSPACE     = $e6 ; .varspace
+PCD_CMD_RESTORE      = $e7 ; .restore
+PCD_CMD_FNGOSUB      = $e8 ; .fngosub
+PCD_CMD_DEFERROR     = $e9 ; .deferror
+PCD_CMD_EXITDO       = $ea ; .exitdo
+PCD_CMD_CASENEXT     = $eb ; .casenext
+PCD_CMD_CASEEND      = $ec ; .caseend
+PCD_CMD_IFNEXT       = $ed ; .ifnext
+PCD_CMD_IFELSE       = $ee ; .ifelse
+PCD_CMD_UNWIND       = $ef ; .unwind
+PCD_CMD_FNSAVE       = $f0 ; .fnsave
+PCD_CMD_FNRESTORE    = $f1 ; .fnrestore
+PCD_CMD_FNPUSH       = $f2 ; .fnpush
+PCD_CMD_FNPOP        = $f3 ; .fnpop
+PCD_CMD_BGOSUB       = $f4 ; .bgosub
+PCD_CLR              = $dc80 ; clr
+PCD_DIM              = $dc81 ; dim
+PCD_END              = $dc82 ; end
+PCD_GPCMD_ARRPTR     = $dc83 ; gp.arrptr
+PCD_GPCMD_BSTR       = $dc84 ; gp.bstr
+PCD_GPCMD_BSTRSET    = $dc85 ; gp.bstrset
+PCD_GPCMD_CALL       = $dc86 ; gp.call
+PCD_GPCMD_BOX        = $dc87 ; gp.box
+PCD_GPCMD_FILL       = $dc88 ; gp.fill
+PCD_GPCMD_PRINTAT    = $dc89 ; gp.printat
+PCD_GPCMD_COMP       = $dc8a ; gp.comp
+PCD_JOY              = $dc8b ; joy
+PCD_INT              = $dc8c ; int
+PCD_SQR              = $dc8d ; sqr
+PCD_LOG              = $dc8e ; log
+PCD_EXP              = $dc8f ; exp
+PCD_COS              = $dc90 ; cos
+PCD_SIN              = $dc91 ; sin
+PCD_TAN              = $dc92 ; tan
+PCD_ATN              = $dc93 ; atn
+PCD_LINPUT           = $dc94 ; linput
+PCD_BINPUT           = $dc95 ; binput
+PCD_LOAD             = $dc96 ; load
+PCD_BLOAD            = $dc97 ; bload
+PCD_BVLOAD           = $dc98 ; bvload
+PCD_VLOAD            = $dc99 ; vload
+PCD_BSAVE            = $dc9a ; bsave
+PCD_BVERIFY          = $dc9b ; bverify
+PCD_POWEROFF         = $dc9c ; poweroff
+PCD_RESET            = $dc9d ; reset
+PCD_REBOOT           = $dc9e ; reboot
+PCD_MOUSE            = $dc9f ; mouse
+PCD_MB               = $dca0 ; mb
+PCD_MX               = $dca1 ; mx
+PCD_MY               = $dca2 ; my
+PCD_MWHEEL           = $dca3 ; mwheel
+PCD_RPTDOLLAR        = $dca4 ; rpt$
+PCD_MOVSPR           = $dca5 ; movspr
+PCD_SPRITE           = $dca6 ; sprite
+PCD_SPRMEM           = $dca7 ; sprmem
+PCD_ST               = $dca8 ; st
+PCD_STOP             = $dca9 ; stop
+PCD_SYS              = $dcaa ; sys
+PCD_TDATA            = $dcab ; tdata
+PCD_TATTR            = $dcac ; tattr
+PCD_TILE             = $dcad ; tile
+PCD_TICMD_WRITE      = $dcae ; ti.write
+PCD_TIDOLLARCMD_WRITE = $dcaf ; ti$.write
+PCD_WAIT             = $dcb0 ; wait
+PCD_I2CPOKE          = $dcb1 ; i2cpoke
+PCD_I2CPEEK          = $dcb2 ; i2cpeek
+PCD_BANK             = $dcb3 ; bank
+PCD_SLEEP            = $dcb4 ; sleep
+PCD_FMINIT           = $dcb5 ; fminit
+PCD_FMNOTE           = $dcb6 ; fmnote
+PCD_FMDRUM           = $dcb7 ; fmdrum
+PCD_FMINST           = $dcb8 ; fminst
+PCD_FMVIB            = $dcb9 ; fmvib
+PCD_FMFREQ           = $dcba ; fmfreq
+PCD_FMVOL            = $dcbb ; fmvol
+PCD_FMPAN            = $dcbc ; fmpan
+PCD_FMPLAY           = $dcbd ; fmplay
+PCD_FMCHORD          = $dcbe ; fmchord
+PCD_FMPOKE           = $dcbf ; fmpoke
+PCD_PSGINIT          = $dcc0 ; psginit
+PCD_PSGNOTE          = $dcc1 ; psgnote
+PCD_PSGVOL           = $dcc2 ; psgvol
+PCD_PSGWAV           = $dcc3 ; psgwav
+PCD_PSGFREQ          = $dcc4 ; psgfreq
+PCD_PSGPAN           = $dcc5 ; psgpan
+PCD_PSGPLAY          = $dcc6 ; psgplay
+PCD_PSGCHORD         = $dcc7 ; psgchord
+PCD_CLS              = $dcc8 ; cls
+PCD_LOCATE           = $dcc9 ; locate
+PCD_COLOR            = $dcca ; color
 ; ************************************************************************************************
 ; ************************************************************************************************
 ;
@@ -1083,29 +1086,29 @@ _MOFENoCarry:
 ;
 .section code
 MOFSizeTable:
-	.byte	1         	; $dd .shift
-	.byte	1         	; $de .byte
-	.byte	2         	; $df .word
-	.byte	6         	; $e0 .float
-	.byte	255       	; $e1 .string
-	.byte	255       	; $e2 .data
-	.byte	2         	; $e3 .goto
-	.byte	2         	; $e4 .gosub
-	.byte	2         	; $e5 .goto.z
-	.byte	2         	; $e6 .goto.nz
-	.byte	2         	; $e7 .varspace
-	.byte	2         	; $e8 .restore
-	.byte	2         	; $e9 .fngosub
-	.byte	0         	; $ea .deferror
-	.byte	2         	; $eb .exitdo
-	.byte	2         	; $ec .casenext
-	.byte	2         	; $ed .caseend
-	.byte	2         	; $ee .ifnext
-	.byte	2         	; $ef .ifelse
-	.byte	1         	; $f0 .unwind
-	.byte	0         	; $f1 .fnsave
-	.byte	0         	; $f2 .fnrestore
-	.byte	0         	; $f3 .fnpush
-	.byte	0         	; $f4 .fnpop
-	.byte	3         	; $f5 .bgosub
+	.byte	1         	; $dc .shift
+	.byte	1         	; $dd .byte
+	.byte	2         	; $de .word
+	.byte	6         	; $df .float
+	.byte	255       	; $e0 .string
+	.byte	255       	; $e1 .data
+	.byte	2         	; $e2 .goto
+	.byte	2         	; $e3 .gosub
+	.byte	2         	; $e4 .goto.z
+	.byte	2         	; $e5 .goto.nz
+	.byte	2         	; $e6 .varspace
+	.byte	2         	; $e7 .restore
+	.byte	2         	; $e8 .fngosub
+	.byte	0         	; $e9 .deferror
+	.byte	2         	; $ea .exitdo
+	.byte	2         	; $eb .casenext
+	.byte	2         	; $ec .caseend
+	.byte	2         	; $ed .ifnext
+	.byte	2         	; $ee .ifelse
+	.byte	1         	; $ef .unwind
+	.byte	0         	; $f0 .fnsave
+	.byte	0         	; $f1 .fnrestore
+	.byte	0         	; $f2 .fnpush
+	.byte	0         	; $f3 .fnpop
+	.byte	3         	; $f4 .bgosub
 .send code

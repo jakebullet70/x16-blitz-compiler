@@ -237,8 +237,8 @@ GEXCompileExpression:
 ; ************************************************************************************************
 
 ChannelPrefix:
-		lda 	#PCD_GETCHANNEL				; set channel onto stack
-		jsr 	WriteCodeByte
+		lda 	#0 							; the channel after the statement: the screen, so CMD ends
+		jsr 	PushIntegerA
 		jsr 	GEXCompileExpression 		; channel #
 		and 	#NSSTypeMask
 		cmp 	#NSSIFloat

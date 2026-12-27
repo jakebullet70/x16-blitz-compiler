@@ -68,137 +68,136 @@ VectorTable:
 	.word	BankEnter                ; $be pi, UnaryPI in bank 1
 	.word	CommandPOKE              ; $bf poke
 	.word	UnaryPos                 ; $c0 pos
-	.word	GetChannel               ; $c1 getchannel
-	.word	SetChannel               ; $c2 setchannel
-	.word	PrintNumber              ; $c3 print.n
-	.word	PrintString              ; $c4 print.s
-	.word	CommandXRead             ; $c5 read
-	.word	CommandReadString        ; $c6 read$
-	.word	UnaryRND                 ; $c7 rnd
-	.word	StringConcatenate        ; $c8 concat
-	.word	SignTOS                  ; $c9 sgn
-	.word	PrintTab                 ; $ca print.tab
-	.word	PrintPos                 ; $cb print.pos
-	.word	PrintSpace               ; $cc print.spc
-	.word	Unary_Str                ; $cd str$
-	.word	Unary_Left               ; $ce left$
-	.word	Unary_Right              ; $cf right$
-	.word	Unary_Mid                ; $d0 mid$
-	.word	CommandSwap              ; $d1 swap
-	.word	TimeTOS                  ; $d2 ti
-	.word	TimeString               ; $d3 ti$
-	.word	UnaryUsr                 ; $d4 usr
-	.word	ValUnary                 ; $d5 val
-	.word	CommandClose             ; $d6 close
-	.word	CommandExit              ; $d7 exit
-	.word	CommandDebug             ; $d8 debug
-	.word	CommandXOpen             ; $d9 open
-	.word	CommandScreen            ; $da screen
-	.word	CommandVPOKE             ; $db vpoke
-	.word	CommandVPEEK             ; $dc vpeek
-	.word	CommandShift             ; $dd .shift
-	.word	PushByteCommand          ; $de .byte
-	.word	PushWordCommand          ; $df .word
-	.word	CommandPushN             ; $e0 .float
-	.word	CommandPushS             ; $e1 .string
-	.word	CommandXData             ; $e2 .data
-	.word	CommandXGoto             ; $e3 .goto
-	.word	CommandXGosub            ; $e4 .gosub
-	.word	CommandGotoZ             ; $e5 .goto.z
-	.word	CommandGotoNZ            ; $e6 .goto.nz
-	.word	CommandVarSpace          ; $e7 .varspace
-	.word	CommandRestoreX          ; $e8 .restore
-	.word	CommandXFnGosub          ; $e9 .fngosub
-	.word	CommandDeferredError     ; $ea .deferror
-	.word	CommandXExitDo           ; $eb .exitdo
-	.word	CommandXCaseNext         ; $ec .casenext
-	.word	CommandXCaseEnd          ; $ed .caseend
-	.word	CommandXIfNext           ; $ee .ifnext
-	.word	CommandXIfElse           ; $ef .ifelse
-	.word	CommandXUnwind           ; $f0 .unwind
-	.word	CommandXFnSave           ; $f1 .fnsave
-	.word	CommandXFnRestore        ; $f2 .fnrestore
-	.word	CommandXFnPush           ; $f3 .fnpush
-	.word	CommandXFnPop            ; $f4 .fnpop
-	.word	CommandXBankGosub        ; $f5 .bgosub
+	.word	SetChannel               ; $c1 setchannel
+	.word	PrintNumber              ; $c2 print.n
+	.word	PrintString              ; $c3 print.s
+	.word	CommandXRead             ; $c4 read
+	.word	CommandReadString        ; $c5 read$
+	.word	UnaryRND                 ; $c6 rnd
+	.word	StringConcatenate        ; $c7 concat
+	.word	SignTOS                  ; $c8 sgn
+	.word	PrintTab                 ; $c9 print.tab
+	.word	PrintPos                 ; $ca print.pos
+	.word	PrintSpace               ; $cb print.spc
+	.word	Unary_Str                ; $cc str$
+	.word	Unary_Left               ; $cd left$
+	.word	Unary_Right              ; $ce right$
+	.word	Unary_Mid                ; $cf mid$
+	.word	CommandSwap              ; $d0 swap
+	.word	TimeTOS                  ; $d1 ti
+	.word	TimeString               ; $d2 ti$
+	.word	UnaryUsr                 ; $d3 usr
+	.word	ValUnary                 ; $d4 val
+	.word	CommandClose             ; $d5 close
+	.word	CommandExit              ; $d6 exit
+	.word	CommandDebug             ; $d7 debug
+	.word	CommandXOpen             ; $d8 open
+	.word	CommandScreen            ; $d9 screen
+	.word	CommandVPOKE             ; $da vpoke
+	.word	CommandVPEEK             ; $db vpeek
+	.word	CommandShift             ; $dc .shift
+	.word	PushByteCommand          ; $dd .byte
+	.word	PushWordCommand          ; $de .word
+	.word	CommandPushN             ; $df .float
+	.word	CommandPushS             ; $e0 .string
+	.word	CommandXData             ; $e1 .data
+	.word	CommandXGoto             ; $e2 .goto
+	.word	CommandXGosub            ; $e3 .gosub
+	.word	CommandGotoZ             ; $e4 .goto.z
+	.word	CommandGotoNZ            ; $e5 .goto.nz
+	.word	CommandVarSpace          ; $e6 .varspace
+	.word	CommandRestoreX          ; $e7 .restore
+	.word	CommandXFnGosub          ; $e8 .fngosub
+	.word	CommandDeferredError     ; $e9 .deferror
+	.word	CommandXExitDo           ; $ea .exitdo
+	.word	CommandXCaseNext         ; $eb .casenext
+	.word	CommandXCaseEnd          ; $ec .caseend
+	.word	CommandXIfNext           ; $ed .ifnext
+	.word	CommandXIfElse           ; $ee .ifelse
+	.word	CommandXUnwind           ; $ef .unwind
+	.word	CommandXFnSave           ; $f0 .fnsave
+	.word	CommandXFnRestore        ; $f1 .fnrestore
+	.word	CommandXFnPush           ; $f2 .fnpush
+	.word	CommandXFnPop            ; $f3 .fnpop
+	.word	CommandXBankGosub        ; $f4 .bgosub
 
 
 ShiftVectorTable:
-	.word	CommandClr               ; $dd80 clr
-	.word	CommandXDIM              ; $dd81 dim
-	.word	CommandEnd               ; $dd82 end
-	.word	UnaryGPArrPtr            ; $dd83 gp.arrptr
-	.word	UnaryGPBStr              ; $dd84 gp.bstr
-	.word	CommandGPBStrSet         ; $dd85 gp.bstrset
-	.word	CommandGPCall            ; $dd86 gp.call
-	.word	CommandGPBox             ; $dd87 gp.box
-	.word	CommandGPFill            ; $dd88 gp.fill
-	.word	CommandGPPrintAt         ; $dd89 gp.printat
-	.word	UnaryGPComp              ; $dd8a gp.comp
-	.word	UnaryJoy                 ; $dd8b joy
-	.word	LinkFloatIntegerPartDown ; $dd8c int
-	.word	BankEnterShift           ; $dd8d sqr, LinkFloatSquareRoot in bank 1
-	.word	BankEnterShift           ; $dd8e log, LinkFloatLogarithm in bank 1
-	.word	BankEnterShift           ; $dd8f exp, LinkFloatExponent in bank 1
-	.word	BankEnterShift           ; $dd90 cos, LinkFloatCosine in bank 1
-	.word	BankEnterShift           ; $dd91 sin, LinkFloatSine in bank 1
-	.word	BankEnterShift           ; $dd92 tan, LinkFloatTangent in bank 1
-	.word	BankEnterShift           ; $dd93 atn, LinkFloatArcTan in bank 1
-	.word	CommandXLinput           ; $dd94 linput
-	.word	CommandXBinput           ; $dd95 binput
-	.word	Command_LOAD             ; $dd96 load
-	.word	Command_BLOAD            ; $dd97 bload
-	.word	Command_BVLOAD           ; $dd98 bvload
-	.word	Command_VLOAD            ; $dd99 vload
-	.word	Command_BSAVE            ; $dd9a bsave
-	.word	Command_BVERIFY          ; $dd9b bverify
-	.word	X16CommandPowerOff       ; $dd9c poweroff
-	.word	X16CommandReset          ; $dd9d reset
-	.word	X16CommandReboot         ; $dd9e reboot
-	.word	BankEnterShift           ; $dd9f mouse, XCommandMouse in bank 1
-	.word	BankEnterShift           ; $dda0 mb, XUnaryMB in bank 1
-	.word	BankEnterShift           ; $dda1 mx, XUnaryMX in bank 1
-	.word	BankEnterShift           ; $dda2 my, XUnaryMY in bank 1
-	.word	BankEnterShift           ; $dda3 mwheel, XUnaryMWheel in bank 1
-	.word	UnaryRPT                 ; $dda4 rpt$
-	.word	Command_MOVSPR           ; $dda5 movspr
-	.word	BankEnterShift           ; $dda6 sprite, Command_SPRITE in bank 1
-	.word	BankEnterShift           ; $dda7 sprmem, Command_SPRMEM in bank 1
-	.word	UnaryST                  ; $dda8 st
-	.word	CommandStop              ; $dda9 stop
-	.word	CommandSYS               ; $ddaa sys
-	.word	BankEnterShift           ; $ddab tdata, UnaryTDATA in bank 1
-	.word	BankEnterShift           ; $ddac tattr, UnaryTATTR in bank 1
-	.word	BankEnterShift           ; $ddad tile, Command_TILE in bank 1
-	.word	CommandTIWriteN          ; $ddae ti.write
-	.word	CommandTIWriteS          ; $ddaf ti$.write
-	.word	CommandXWAIT             ; $ddb0 wait
-	.word	X16I2CPoke               ; $ddb1 i2cpoke
-	.word	X16I2CPeek               ; $ddb2 i2cpeek
-	.word	CommandBank              ; $ddb3 bank
-	.word	XCommandSleep            ; $ddb4 sleep
-	.word	BankEnterShift           ; $ddb5 fminit, X16_Audio_FMINIT in bank 1
-	.word	BankEnterShift           ; $ddb6 fmnote, X16_Audio_FMNOTE in bank 1
-	.word	BankEnterShift           ; $ddb7 fmdrum, X16_Audio_FMDRUM in bank 1
-	.word	BankEnterShift           ; $ddb8 fminst, X16_Audio_FMINST in bank 1
-	.word	BankEnterShift           ; $ddb9 fmvib, X16_Audio_FMVIB in bank 1
-	.word	BankEnterShift           ; $ddba fmfreq, X16_Audio_FMFREQ in bank 1
-	.word	BankEnterShift           ; $ddbb fmvol, X16_Audio_FMVOL in bank 1
-	.word	BankEnterShift           ; $ddbc fmpan, X16_Audio_FMPAN in bank 1
-	.word	X16_Audio_FMPLAY         ; $ddbd fmplay
-	.word	X16_Audio_FMCHORD        ; $ddbe fmchord
-	.word	BankEnterShift           ; $ddbf fmpoke, X16_Audio_FMPOKE in bank 1
-	.word	BankEnterShift           ; $ddc0 psginit, X16_Audio_PSGINIT in bank 1
-	.word	BankEnterShift           ; $ddc1 psgnote, X16_Audio_PSGNOTE in bank 1
-	.word	BankEnterShift           ; $ddc2 psgvol, X16_Audio_PSGVOL in bank 1
-	.word	BankEnterShift           ; $ddc3 psgwav, X16_Audio_PSGWAV in bank 1
-	.word	BankEnterShift           ; $ddc4 psgfreq, X16_Audio_PSGFREQ in bank 1
-	.word	BankEnterShift           ; $ddc5 psgpan, X16_Audio_PSGPAN in bank 1
-	.word	X16_Audio_PSGPLAY        ; $ddc6 psgplay
-	.word	X16_Audio_PSGCHORD       ; $ddc7 psgchord
-	.word	CommandCls               ; $ddc8 cls
-	.word	CommandLocate            ; $ddc9 locate
-	.word	CommandColor             ; $ddca color
+	.word	CommandClr               ; $dc80 clr
+	.word	CommandXDIM              ; $dc81 dim
+	.word	CommandEnd               ; $dc82 end
+	.word	UnaryGPArrPtr            ; $dc83 gp.arrptr
+	.word	UnaryGPBStr              ; $dc84 gp.bstr
+	.word	CommandGPBStrSet         ; $dc85 gp.bstrset
+	.word	CommandGPCall            ; $dc86 gp.call
+	.word	CommandGPBox             ; $dc87 gp.box
+	.word	CommandGPFill            ; $dc88 gp.fill
+	.word	CommandGPPrintAt         ; $dc89 gp.printat
+	.word	UnaryGPComp              ; $dc8a gp.comp
+	.word	UnaryJoy                 ; $dc8b joy
+	.word	LinkFloatIntegerPartDown ; $dc8c int
+	.word	BankEnterShift           ; $dc8d sqr, LinkFloatSquareRoot in bank 1
+	.word	BankEnterShift           ; $dc8e log, LinkFloatLogarithm in bank 1
+	.word	BankEnterShift           ; $dc8f exp, LinkFloatExponent in bank 1
+	.word	BankEnterShift           ; $dc90 cos, LinkFloatCosine in bank 1
+	.word	BankEnterShift           ; $dc91 sin, LinkFloatSine in bank 1
+	.word	BankEnterShift           ; $dc92 tan, LinkFloatTangent in bank 1
+	.word	BankEnterShift           ; $dc93 atn, LinkFloatArcTan in bank 1
+	.word	CommandXLinput           ; $dc94 linput
+	.word	CommandXBinput           ; $dc95 binput
+	.word	Command_LOAD             ; $dc96 load
+	.word	Command_BLOAD            ; $dc97 bload
+	.word	Command_BVLOAD           ; $dc98 bvload
+	.word	Command_VLOAD            ; $dc99 vload
+	.word	Command_BSAVE            ; $dc9a bsave
+	.word	Command_BVERIFY          ; $dc9b bverify
+	.word	X16CommandPowerOff       ; $dc9c poweroff
+	.word	X16CommandReset          ; $dc9d reset
+	.word	X16CommandReboot         ; $dc9e reboot
+	.word	BankEnterShift           ; $dc9f mouse, XCommandMouse in bank 1
+	.word	BankEnterShift           ; $dca0 mb, XUnaryMB in bank 1
+	.word	BankEnterShift           ; $dca1 mx, XUnaryMX in bank 1
+	.word	BankEnterShift           ; $dca2 my, XUnaryMY in bank 1
+	.word	BankEnterShift           ; $dca3 mwheel, XUnaryMWheel in bank 1
+	.word	UnaryRPT                 ; $dca4 rpt$
+	.word	Command_MOVSPR           ; $dca5 movspr
+	.word	BankEnterShift           ; $dca6 sprite, Command_SPRITE in bank 1
+	.word	BankEnterShift           ; $dca7 sprmem, Command_SPRMEM in bank 1
+	.word	UnaryST                  ; $dca8 st
+	.word	CommandStop              ; $dca9 stop
+	.word	CommandSYS               ; $dcaa sys
+	.word	BankEnterShift           ; $dcab tdata, UnaryTDATA in bank 1
+	.word	BankEnterShift           ; $dcac tattr, UnaryTATTR in bank 1
+	.word	BankEnterShift           ; $dcad tile, Command_TILE in bank 1
+	.word	CommandTIWriteN          ; $dcae ti.write
+	.word	CommandTIWriteS          ; $dcaf ti$.write
+	.word	CommandXWAIT             ; $dcb0 wait
+	.word	X16I2CPoke               ; $dcb1 i2cpoke
+	.word	X16I2CPeek               ; $dcb2 i2cpeek
+	.word	CommandBank              ; $dcb3 bank
+	.word	XCommandSleep            ; $dcb4 sleep
+	.word	BankEnterShift           ; $dcb5 fminit, X16_Audio_FMINIT in bank 1
+	.word	BankEnterShift           ; $dcb6 fmnote, X16_Audio_FMNOTE in bank 1
+	.word	BankEnterShift           ; $dcb7 fmdrum, X16_Audio_FMDRUM in bank 1
+	.word	BankEnterShift           ; $dcb8 fminst, X16_Audio_FMINST in bank 1
+	.word	BankEnterShift           ; $dcb9 fmvib, X16_Audio_FMVIB in bank 1
+	.word	BankEnterShift           ; $dcba fmfreq, X16_Audio_FMFREQ in bank 1
+	.word	BankEnterShift           ; $dcbb fmvol, X16_Audio_FMVOL in bank 1
+	.word	BankEnterShift           ; $dcbc fmpan, X16_Audio_FMPAN in bank 1
+	.word	X16_Audio_FMPLAY         ; $dcbd fmplay
+	.word	X16_Audio_FMCHORD        ; $dcbe fmchord
+	.word	BankEnterShift           ; $dcbf fmpoke, X16_Audio_FMPOKE in bank 1
+	.word	BankEnterShift           ; $dcc0 psginit, X16_Audio_PSGINIT in bank 1
+	.word	BankEnterShift           ; $dcc1 psgnote, X16_Audio_PSGNOTE in bank 1
+	.word	BankEnterShift           ; $dcc2 psgvol, X16_Audio_PSGVOL in bank 1
+	.word	BankEnterShift           ; $dcc3 psgwav, X16_Audio_PSGWAV in bank 1
+	.word	BankEnterShift           ; $dcc4 psgfreq, X16_Audio_PSGFREQ in bank 1
+	.word	BankEnterShift           ; $dcc5 psgpan, X16_Audio_PSGPAN in bank 1
+	.word	X16_Audio_PSGPLAY        ; $dcc6 psgplay
+	.word	X16_Audio_PSGCHORD       ; $dcc7 psgchord
+	.word	CommandCls               ; $dcc8 cls
+	.word	CommandLocate            ; $dcc9 locate
+	.word	CommandColor             ; $dcca color
 	.send code
 
 	.section banked
@@ -266,62 +265,62 @@ BankVectorTable:
 BankVectors = BankVectorTable - $08
 
 BankShiftVectorTable:
-	.word	LinkFloatSquareRoot      ; $dd8d sqr
-	.word	LinkFloatLogarithm       ; $dd8e log
-	.word	LinkFloatExponent        ; $dd8f exp
-	.word	LinkFloatCosine          ; $dd90 cos
-	.word	LinkFloatSine            ; $dd91 sin
-	.word	LinkFloatTangent         ; $dd92 tan
-	.word	LinkFloatArcTan          ; $dd93 atn
-	.word	Unimplemented            ; $dd94 linput
-	.word	Unimplemented            ; $dd95 binput
-	.word	Unimplemented            ; $dd96 load
-	.word	Unimplemented            ; $dd97 bload
-	.word	Unimplemented            ; $dd98 bvload
-	.word	Unimplemented            ; $dd99 vload
-	.word	Unimplemented            ; $dd9a bsave
-	.word	Unimplemented            ; $dd9b bverify
-	.word	Unimplemented            ; $dd9c poweroff
-	.word	Unimplemented            ; $dd9d reset
-	.word	Unimplemented            ; $dd9e reboot
-	.word	XCommandMouse            ; $dd9f mouse
-	.word	XUnaryMB                 ; $dda0 mb
-	.word	XUnaryMX                 ; $dda1 mx
-	.word	XUnaryMY                 ; $dda2 my
-	.word	XUnaryMWheel             ; $dda3 mwheel
-	.word	Unimplemented            ; $dda4 rpt$
-	.word	Unimplemented            ; $dda5 movspr
-	.word	Command_SPRITE           ; $dda6 sprite
-	.word	Command_SPRMEM           ; $dda7 sprmem
-	.word	Unimplemented            ; $dda8 st
-	.word	Unimplemented            ; $dda9 stop
-	.word	Unimplemented            ; $ddaa sys
-	.word	UnaryTDATA               ; $ddab tdata
-	.word	UnaryTATTR               ; $ddac tattr
-	.word	Command_TILE             ; $ddad tile
-	.word	Unimplemented            ; $ddae ti.write
-	.word	Unimplemented            ; $ddaf ti$.write
-	.word	Unimplemented            ; $ddb0 wait
-	.word	Unimplemented            ; $ddb1 i2cpoke
-	.word	Unimplemented            ; $ddb2 i2cpeek
-	.word	Unimplemented            ; $ddb3 bank
-	.word	Unimplemented            ; $ddb4 sleep
-	.word	X16_Audio_FMINIT         ; $ddb5 fminit
-	.word	X16_Audio_FMNOTE         ; $ddb6 fmnote
-	.word	X16_Audio_FMDRUM         ; $ddb7 fmdrum
-	.word	X16_Audio_FMINST         ; $ddb8 fminst
-	.word	X16_Audio_FMVIB          ; $ddb9 fmvib
-	.word	X16_Audio_FMFREQ         ; $ddba fmfreq
-	.word	X16_Audio_FMVOL          ; $ddbb fmvol
-	.word	X16_Audio_FMPAN          ; $ddbc fmpan
-	.word	Unimplemented            ; $ddbd fmplay
-	.word	Unimplemented            ; $ddbe fmchord
-	.word	X16_Audio_FMPOKE         ; $ddbf fmpoke
-	.word	X16_Audio_PSGINIT        ; $ddc0 psginit
-	.word	X16_Audio_PSGNOTE        ; $ddc1 psgnote
-	.word	X16_Audio_PSGVOL         ; $ddc2 psgvol
-	.word	X16_Audio_PSGWAV         ; $ddc3 psgwav
-	.word	X16_Audio_PSGFREQ        ; $ddc4 psgfreq
-	.word	X16_Audio_PSGPAN         ; $ddc5 psgpan
+	.word	LinkFloatSquareRoot      ; $dc8d sqr
+	.word	LinkFloatLogarithm       ; $dc8e log
+	.word	LinkFloatExponent        ; $dc8f exp
+	.word	LinkFloatCosine          ; $dc90 cos
+	.word	LinkFloatSine            ; $dc91 sin
+	.word	LinkFloatTangent         ; $dc92 tan
+	.word	LinkFloatArcTan          ; $dc93 atn
+	.word	Unimplemented            ; $dc94 linput
+	.word	Unimplemented            ; $dc95 binput
+	.word	Unimplemented            ; $dc96 load
+	.word	Unimplemented            ; $dc97 bload
+	.word	Unimplemented            ; $dc98 bvload
+	.word	Unimplemented            ; $dc99 vload
+	.word	Unimplemented            ; $dc9a bsave
+	.word	Unimplemented            ; $dc9b bverify
+	.word	Unimplemented            ; $dc9c poweroff
+	.word	Unimplemented            ; $dc9d reset
+	.word	Unimplemented            ; $dc9e reboot
+	.word	XCommandMouse            ; $dc9f mouse
+	.word	XUnaryMB                 ; $dca0 mb
+	.word	XUnaryMX                 ; $dca1 mx
+	.word	XUnaryMY                 ; $dca2 my
+	.word	XUnaryMWheel             ; $dca3 mwheel
+	.word	Unimplemented            ; $dca4 rpt$
+	.word	Unimplemented            ; $dca5 movspr
+	.word	Command_SPRITE           ; $dca6 sprite
+	.word	Command_SPRMEM           ; $dca7 sprmem
+	.word	Unimplemented            ; $dca8 st
+	.word	Unimplemented            ; $dca9 stop
+	.word	Unimplemented            ; $dcaa sys
+	.word	UnaryTDATA               ; $dcab tdata
+	.word	UnaryTATTR               ; $dcac tattr
+	.word	Command_TILE             ; $dcad tile
+	.word	Unimplemented            ; $dcae ti.write
+	.word	Unimplemented            ; $dcaf ti$.write
+	.word	Unimplemented            ; $dcb0 wait
+	.word	Unimplemented            ; $dcb1 i2cpoke
+	.word	Unimplemented            ; $dcb2 i2cpeek
+	.word	Unimplemented            ; $dcb3 bank
+	.word	Unimplemented            ; $dcb4 sleep
+	.word	X16_Audio_FMINIT         ; $dcb5 fminit
+	.word	X16_Audio_FMNOTE         ; $dcb6 fmnote
+	.word	X16_Audio_FMDRUM         ; $dcb7 fmdrum
+	.word	X16_Audio_FMINST         ; $dcb8 fminst
+	.word	X16_Audio_FMVIB          ; $dcb9 fmvib
+	.word	X16_Audio_FMFREQ         ; $dcba fmfreq
+	.word	X16_Audio_FMVOL          ; $dcbb fmvol
+	.word	X16_Audio_FMPAN          ; $dcbc fmpan
+	.word	Unimplemented            ; $dcbd fmplay
+	.word	Unimplemented            ; $dcbe fmchord
+	.word	X16_Audio_FMPOKE         ; $dcbf fmpoke
+	.word	X16_Audio_PSGINIT        ; $dcc0 psginit
+	.word	X16_Audio_PSGNOTE        ; $dcc1 psgnote
+	.word	X16_Audio_PSGVOL         ; $dcc2 psgvol
+	.word	X16_Audio_PSGWAV         ; $dcc3 psgwav
+	.word	X16_Audio_PSGFREQ        ; $dcc4 psgfreq
+	.word	X16_Audio_PSGPAN         ; $dcc5 psgpan
 BankShiftVectors = BankShiftVectorTable - $1a
 	.send banked

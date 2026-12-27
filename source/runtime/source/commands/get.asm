@@ -25,6 +25,7 @@ CommandXGet: ;; [get]
 		jsr 	StringAllocTemp 	
 
 		jsr 	VectorGetCharacter 			; get a character
+		stz 	currentChannel 				; GET ends CMD, as in ROM BASIC. INPUT does not
 		cmp 	#0
 		beq 	_CGNone
 

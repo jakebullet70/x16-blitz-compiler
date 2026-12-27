@@ -14,21 +14,18 @@
 
 ; ************************************************************************************************
 ;
-;							Get/Set Print Channel from/to stack
+;								Set Channel from stack
 ;
 ; ************************************************************************************************
-
-GetChannel: ;; [getchannel]
-		.entercmd
-		lda 	currentChannel
-		inx
-		jsr 	FloatSetByte
-		.exitcmd
 
 ;
 ;		The compiler emits this before and after every statement that names a channel, so each
 ;		one ends with the channel released, as PRINT# and INPUT# do in ROM BASIC. A disk command
-;		runs when its channel is released, not when its last character arrives.
+;		runs when its channel is released, not when its last character arrives. The channel after the
+;		statement is 0, so the statement ends CMD.
+;
+;		currentChannel is where PRINT goes. inputChannel is where a read comes from: the channel of the
+;		statement, and 0, the keyboard, everywhere else. CMD sets currentChannel only.
 ;
 ;		In front of the statement the file has to be open: a read from a file that is not open
 ;		takes its bytes from the keyboard. X is 0 there, because the channel to go back to is on
@@ -40,6 +37,7 @@ SetChannel: ;; [setchannel]
 		jsr 	FloatIntegerPart
 		lda 	NSMantissa0,x
 		sta 	currentChannel
+		stz 	inputChannel
 		dex
 		phx 								; the float stack
 		phy 								; the instruction pointer
@@ -48,6 +46,7 @@ SetChannel: ;; [setchannel]
 		plx
 		bmi 	_SCExit
 		lda 	currentChannel
+		sta 	inputChannel
 		beq 	_SCExit 					; the keyboard and the screen
 		phx
 		phy
@@ -61,6 +60,7 @@ _SCExit:
 
 SetDefaultChannel:
 		stz 	currentChannel
+		stz 	inputChannel
 		rts
 
 ; ************************************************************************************************
@@ -94,7 +94,7 @@ VectorPrintCharacter:
 
 VectorGetCharacter:
 		phx
-		ldx 	currentChannel
+		ldx 	inputChannel
 		jsr 	XGetCharacterFromChannel
 		plx
 		rts
@@ -103,6 +103,8 @@ VectorGetCharacter:
 
 		.section storage
 currentChannel:
+		.fill 	1
+inputChannel:
 		.fill 	1
 		.send storage
 

@@ -3,29 +3,29 @@
 ;
 .section code
 MOFSizeTable:
-	.byte	1         	; $dd .shift
-	.byte	1         	; $de .byte
-	.byte	2         	; $df .word
-	.byte	6         	; $e0 .float
-	.byte	255       	; $e1 .string
-	.byte	255       	; $e2 .data
-	.byte	2         	; $e3 .goto
-	.byte	2         	; $e4 .gosub
-	.byte	2         	; $e5 .goto.z
-	.byte	2         	; $e6 .goto.nz
-	.byte	2         	; $e7 .varspace
-	.byte	2         	; $e8 .restore
-	.byte	2         	; $e9 .fngosub
-	.byte	0         	; $ea .deferror
-	.byte	2         	; $eb .exitdo
-	.byte	2         	; $ec .casenext
-	.byte	2         	; $ed .caseend
-	.byte	2         	; $ee .ifnext
-	.byte	2         	; $ef .ifelse
-	.byte	1         	; $f0 .unwind
-	.byte	0         	; $f1 .fnsave
-	.byte	0         	; $f2 .fnrestore
-	.byte	0         	; $f3 .fnpush
-	.byte	0         	; $f4 .fnpop
-	.byte	3         	; $f5 .bgosub
+	.byte	1         	; $dc .shift
+	.byte	1         	; $dd .byte
+	.byte	2         	; $de .word
+	.byte	6         	; $df .float
+	.byte	255       	; $e0 .string
+	.byte	255       	; $e1 .data
+	.byte	2         	; $e2 .goto
+	.byte	2         	; $e3 .gosub
+	.byte	2         	; $e4 .goto.z
+	.byte	2         	; $e5 .goto.nz
+	.byte	2         	; $e6 .varspace
+	.byte	2         	; $e7 .restore
+	.byte	2         	; $e8 .fngosub
+	.byte	0         	; $e9 .deferror
+	.byte	2         	; $ea .exitdo
+	.byte	2         	; $eb .casenext
+	.byte	2         	; $ec .caseend
+	.byte	2         	; $ed .ifnext
+	.byte	2         	; $ee .ifelse
+	.byte	1         	; $ef .unwind
+	.byte	0         	; $f0 .fnsave
+	.byte	0         	; $f1 .fnrestore
+	.byte	0         	; $f2 .fnpush
+	.byte	0         	; $f3 .fnpop
+	.byte	3         	; $f4 .bgosub
 .send code

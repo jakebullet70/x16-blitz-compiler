@@ -289,10 +289,20 @@ GPC runs on past each of these. Measured on R49 with one program each.
 | `Z=EXP(999)` | `?OVERFLOW ERROR` |
 | `READ A` with `DATA ABC` | `?SYNTAX ERROR` in the `DATA` line |
 
-### `CMD` stays on after `PRINT#` and `INPUT#` -- OPEN, raised 2026-12-27
+### `CMD` stays on after `PRINT#` and `INPUT#` -- FIXED 2026-12-27, raised 2026-12-27
 
-In X16 BASIC a `PRINT#` or an `INPUT#` ends `CMD`, and the next `PRINT` goes to the screen. In GPC the next `PRINT`
-still goes to the file. `CLOSE` of the file ends `CMD` in both, so `PRINT#5:CLOSE 5` does the same in both.
+In X16 BASIC `PRINT#`, `INPUT#`, `GET#`, `LINPUT#` and `BINPUT#` end `CMD`, and the next `PRINT` goes to the screen.
+In GPC the next `PRINT` still went to the file, because the statement put the channel of `CMD` back. `ChannelPrefix`
+in `genexec.asm` now compiles a 0 there. `[getchannel]` is gone, so `RT_ABI` is 26.
+
+### `INPUT`, `LINPUT` and `GET` do not read the keyboard while `CMD` is on -- FIXED 2026-12-27, raised 2026-12-27
+
+After `CMD 5` they read from file 5, and the variable stayed empty. The runtime now keeps the channel for reads in
+`inputChannel` and the channel for `PRINT` in `currentChannel`, and `CMD` sets only the second one. `GET` and `LINPUT`
+end `CMD` and `INPUT` does not, as in X16 BASIC.
+
+Two differences stay. `INPUT` shows its `?` on the screen while `CMD` is on, and X16 BASIC shows none. A `BLOAD`,
+`BSAVE`, `VLOAD`, or an `OPEN` or `CLOSE` of another disk file stops the output to the file in X16 BASIC and not in GPC.
 
 ### `GET#` from the keyboard device waits for a line -- OPEN, raised 2026-12-26
 

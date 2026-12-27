@@ -10,8 +10,8 @@
 ; ************************************************************************************************
 ;
 ;		Two P-codes serve all three keywords, because the CHANNEL is not their business: the "#"
-;		forms are compiled with the C: (channel execute) prefix, which sets currentChannel around
-;		the command and puts it back afterwards. That is exactly how INPUT and INPUT# already
+;		forms are compiled with the C: (channel execute) prefix, which sets inputChannel around
+;		the command and sets it to 0 afterwards. That is exactly how INPUT and INPUT# already
 ;		share one runtime. So:
 ;
 ;			[linput]	S[X] = a delimiter	->	S[X] = everything up to it
@@ -116,7 +116,7 @@ _CBIDone:
 ; ************************************************************************************************
 
 LinputAtEndOfFile:
-		lda 	currentChannel
+		lda 	inputChannel
 		beq 	_LAEOFOpen 					; channel 0 : the keyboard, never at end of file
 		jsr 	X16_READST
 		and 	#$40
@@ -127,13 +127,13 @@ _LAEOFOpen:
 
 ; ************************************************************************************************
 ;
-;		Point the KERNAL's input at the current channel, and afterwards put it back. Channel 0
+;		Point the KERNAL's input at inputChannel, and afterwards put it back. Channel 0
 ;		means the keyboard, which is CLRCHN's default, not a file to CHKIN.
 ;
 ; ************************************************************************************************
 
 LinputOpenChannel:
-		ldx 	currentChannel
+		ldx 	inputChannel
 		beq 	LinputCloseChannel
 		jmp 	X16_CHKIN
 
@@ -156,8 +156,9 @@ LinputCloseChannel:
 ; ************************************************************************************************
 
 LinputEchoNewLine:
-		lda 	currentChannel
+		lda 	inputChannel
 		bne 	_LENLExit 					; a real file: nothing to echo
+		stz 	currentChannel 				; LINPUT ends CMD, as in ROM BASIC
 		lda 	#13
 		jmp 	X16_CHROUT
 _LENLExit:

@@ -84,7 +84,7 @@
 ;
 ;	SYS    # T N
 ;
-	.byte	$07,$9e,$00,$e2,43741 & $FF,43741 >> 8,$06
+	.byte	$07,$9e,$00,$e2,43740 & $FF,43740 >> 8,$06
 ;
 ;	POKE    #,# T N
 ;
@@ -96,15 +96,15 @@
 ;
 ;	STOP    T N
 ;
-	.byte	$07,$90,$00,$20,43485 & $FF,43485 >> 8,$06
+	.byte	$07,$90,$00,$20,43484 & $FF,43484 >> 8,$06
 ;
 ;	END    T N
 ;
-	.byte	$07,$80,$00,$20,33501 & $FF,33501 >> 8,$06
+	.byte	$07,$80,$00,$20,33500 & $FF,33500 >> 8,$06
 ;
 ;	CLR    T N
 ;
-	.byte	$07,$9c,$00,$20,32989 & $FF,32989 >> 8,$06
+	.byte	$07,$9c,$00,$20,32988 & $FF,32988 >> 8,$06
 ;
 ;	GP.DO    X:OptionalNumberCompile T X:BlockDepthUp N
 ;
@@ -176,7 +176,7 @@
 ;
 ;	GP.BSTRSET   X:BankedStrGroupCompile,# X:BankedStrAddCompile,@ T N
 ;
-	.byte	$0f,$ce,$4d,$03,BankedStrGroupCompile & $FF,BankedStrGroupCompile >> 8,$ae,$03,BankedStrAddCompile & $FF,BankedStrAddCompile >> 8,$ad,$20,34269 & $FF,34269 >> 8,$06
+	.byte	$0f,$ce,$4d,$03,BankedStrGroupCompile & $FF,BankedStrGroupCompile >> 8,$ae,$03,BankedStrAddCompile & $FF,BankedStrAddCompile >> 8,$ad,$20,34268 & $FF,34268 >> 8,$06
 ;
 ;	GP.DEFPROC  X:CommandDefProcCompile N
 ;
@@ -188,4 +188,4 @@
 ;
 ;	GP.CALL   # X:OptionalZeroCompile X:OptionalZeroCompile X:OptionalZeroCompile X:OptionalZeroCompile T N
 ;
-	.byte	$13,$ce,$7c,$e3,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$03,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$03,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$03,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$20,34525 & $FF,34525 >> 8,$06
+	.byte	$13,$ce,$7c,$e3,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$03,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$03,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$03,OptionalZeroCompile & $FF,OptionalZeroCompile >> 8,$20,34524 & $FF,34524 >> 8,$06

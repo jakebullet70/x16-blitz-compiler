@@ -19,7 +19,8 @@
 ; ************************************************************************************************
 
 CommandCMD:
-		lda 	#PCD_SETCHANNEL 			; set the channel to this now forever.
+		lda 	#PCD_SETCHANNEL 			; print to this channel. A statement with a
+											; channel, GET, LINPUT and CLOSE end it.
 		jsr 	WriteCodeByte
 		jsr 	CheckChannelComma 			; check , or the end follows.
 		jmp 	CommandPRINT 				; do the print code

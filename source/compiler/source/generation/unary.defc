@@ -4,11 +4,11 @@
 ;
 ;	SGN    (#) T N
 ;
-	.byte	$07,$b4,$00,$8e,$91,201,$06
+	.byte	$07,$b4,$00,$8e,$91,200,$06
 ;
 ;	INT    (#) T N
 ;
-	.byte	$08,$b5,$00,$8e,$92,36061 & $FF,36061 >> 8,$06
+	.byte	$08,$b5,$00,$8e,$92,36060 & $FF,36060 >> 8,$06
 ;
 ;	ABS    (#) T N
 ;
@@ -16,7 +16,7 @@
 ;
 ;	USR    (#) T N
 ;
-	.byte	$07,$b7,$00,$8e,$91,212,$06
+	.byte	$07,$b7,$00,$8e,$91,211,$06
 ;
 ;	FRE    (#) T N
 ;
@@ -28,35 +28,35 @@
 ;
 ;	SQR    (#) T N
 ;
-	.byte	$08,$ba,$00,$8e,$92,36317 & $FF,36317 >> 8,$06
+	.byte	$08,$ba,$00,$8e,$92,36316 & $FF,36316 >> 8,$06
 ;
 ;	RND    (#) T N
 ;
-	.byte	$07,$bb,$00,$8e,$91,199,$06
+	.byte	$07,$bb,$00,$8e,$91,198,$06
 ;
 ;	LOG    (#) T N
 ;
-	.byte	$08,$bc,$00,$8e,$92,36573 & $FF,36573 >> 8,$06
+	.byte	$08,$bc,$00,$8e,$92,36572 & $FF,36572 >> 8,$06
 ;
 ;	EXP    (#) T N
 ;
-	.byte	$08,$bd,$00,$8e,$92,36829 & $FF,36829 >> 8,$06
+	.byte	$08,$bd,$00,$8e,$92,36828 & $FF,36828 >> 8,$06
 ;
 ;	COS    (#) T N
 ;
-	.byte	$08,$be,$00,$8e,$92,37085 & $FF,37085 >> 8,$06
+	.byte	$08,$be,$00,$8e,$92,37084 & $FF,37084 >> 8,$06
 ;
 ;	SIN    (#) T N
 ;
-	.byte	$08,$bf,$00,$8e,$92,37341 & $FF,37341 >> 8,$06
+	.byte	$08,$bf,$00,$8e,$92,37340 & $FF,37340 >> 8,$06
 ;
 ;	TAN    (#) T N
 ;
-	.byte	$08,$c0,$00,$8e,$92,37597 & $FF,37597 >> 8,$06
+	.byte	$08,$c0,$00,$8e,$92,37596 & $FF,37596 >> 8,$06
 ;
 ;	ATN    (#) T N
 ;
-	.byte	$08,$c1,$00,$8e,$92,37853 & $FF,37853 >> 8,$06
+	.byte	$08,$c1,$00,$8e,$92,37852 & $FF,37852 >> 8,$06
 ;
 ;	PEEK    (#) T N
 ;
@@ -68,11 +68,11 @@
 ;
 ;	STR$    (#) T S
 ;
-	.byte	$07,$c4,$00,$8e,$91,205,$07
+	.byte	$07,$c4,$00,$8e,$91,204,$07
 ;
 ;	VAL    ($) T N
 ;
-	.byte	$07,$c5,$00,$8f,$91,213,$06
+	.byte	$07,$c5,$00,$8f,$91,212,$06
 ;
 ;	ASC    ($) T N
 ;
@@ -84,15 +84,15 @@
 ;
 ;	LEFT$   ($,#) T S
 ;
-	.byte	$08,$c8,$00,$8f,$ae,$91,206,$07
+	.byte	$08,$c8,$00,$8f,$ae,$91,205,$07
 ;
 ;	RIGHT$    ($,#) T S
 ;
-	.byte	$08,$c9,$00,$8f,$ae,$91,207,$07
+	.byte	$08,$c9,$00,$8f,$ae,$91,206,$07
 ;
 ;	MID$   ($,# X:OptionalParameterCompile ) T S
 ;
-	.byte	$0b,$ca,$00,$8f,$ae,$03,OptionalParameterCompile & $FF,OptionalParameterCompile >> 8,$91,208,$07
+	.byte	$0b,$ca,$00,$8f,$ae,$03,OptionalParameterCompile & $FF,OptionalParameterCompile >> 8,$91,207,$07
 ;
 ;	NOT    X:NotUnaryCompile N
 ;
@@ -112,7 +112,7 @@
 ;
 ;	GP.COMP   ($,$) T N
 ;
-	.byte	$09,$ce,$70,$8f,$af,$92,35549 & $FF,35549 >> 8,$06
+	.byte	$09,$ce,$70,$8f,$af,$92,35548 & $FF,35548 >> 8,$06
 ;
 ;	GP.STRPTR   ($) T N
 ;
@@ -120,11 +120,11 @@
 ;
 ;	GP.ARRPTR   (X:AnyArrayCompile) T N
 ;
-	.byte	$0a,$ce,$6e,$83,AnyArrayCompile & $FF,AnyArrayCompile >> 8,$92,33757 & $FF,33757 >> 8,$06
+	.byte	$0a,$ce,$6e,$83,AnyArrayCompile & $FF,AnyArrayCompile >> 8,$92,33756 & $FF,33756 >> 8,$06
 ;
 ;	GP.BSTR   (X:BankedStrGroupCompile,# X:BankedStrAddCompile) T S
 ;
-	.byte	$0e,$ce,$55,$83,BankedStrGroupCompile & $FF,BankedStrGroupCompile >> 8,$ae,$03,BankedStrAddCompile & $FF,BankedStrAddCompile >> 8,$92,34013 & $FF,34013 >> 8,$07
+	.byte	$0e,$ce,$55,$83,BankedStrGroupCompile & $FF,BankedStrGroupCompile >> 8,$ae,$03,BankedStrAddCompile & $FF,BankedStrAddCompile >> 8,$92,34012 & $FF,34012 >> 8,$07
 ;
 ;	GP.BSTRCOUNT  (X:BankedStrCountCompile) N
 ;

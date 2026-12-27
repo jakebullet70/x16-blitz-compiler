@@ -308,7 +308,11 @@ FrameStackPages = 8 						; 2K, ~125 frames
 ;		gp-runtime's gpbstr.asm, so every shifted opcode from gp.call up moved by one. A text bank
 ;		record gained a capacity byte in the same change.
 ;
-RT_ABI = 25 								; runtime ABI ordinal -> "GP25" magic (NOT the file name)
+;		25 -> 26 on 27th December 2026: [getchannel] is gone from the runtime's print.asm, because a statement
+;		with a channel always goes back to channel 0. Every unshifted opcode from [setchannel] up moved
+;		down by one, and with PCD_STARTSYSTEM the system tokens.
+;
+RT_ABI = 26 								; runtime ABI ordinal -> "GP26" magic (NOT the file name)
 
 ; ************************************************************************************************
 ;
