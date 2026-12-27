@@ -49,7 +49,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [Block GP.IF design](gpb-block-if-design.md) — SHIPPED; [block openers must not defer](gpb-block-openers-must-not-defer.md)
 - [GOTO out of a GP block](gpb-goto-out-of-block-design.md) — BUILT: .unwind opcode; [RETURN unwinds frames](gpc-return-unwinds-frames.md)
 - [GP.ASM implementation status](gpasm-implementation-status.md) — shipped; [fixups retired by two passes](gpasm-fixups-retired-by-two-passes.md); [where the research doc is](gpasm-inline-assembly-research.md)
-- [GP.ASM label cannot start with A](gpasm-label-cannot-start-with-a.md) — a real defect in the operand parser; [blobs may use zTemp0/1/2](gpasm-blob-may-use-ztemp.md)
+- [GP.ASM label starting with A](gpasm-label-cannot-start-with-a.md) — FIXED 2026-12-27, after 1.2.4; a label named just A is still the accumulator; [blobs may use zTemp0/1/2](gpasm-blob-may-use-ztemp.md)
 - [GP.STRPTR points at the length byte](gp-strptr-points-at-the-length-byte.md) — text starts at +1; [GP draw under a re-ordered font](gp-draw-under-a-reordered-font.md) — only GP.BOX style 0 survives
 
 ## Compiler limits, memory and banking

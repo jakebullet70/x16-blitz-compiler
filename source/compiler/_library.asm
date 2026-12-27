@@ -8345,6 +8345,10 @@ AsmParseOperand:
 		beq 	_APOIndirect
 		cmp 	#'A' 						; a bare A is the accumulator, i.e. implied
 		bne 	_APOAbsolute
+		ldy 	#1 							; a letter or digit after the A makes it a label
+		lda 	(srcPtr),y
+		jsr 	ConvertHexStyle
+		bcs 	_APOAbsolute
 		jsr 	GetNext 					; consume it and see what follows
 		jsr 	LookNextNonSpace
 		beq 	_APODone
