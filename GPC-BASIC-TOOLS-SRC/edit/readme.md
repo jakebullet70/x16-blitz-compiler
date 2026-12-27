@@ -261,9 +261,8 @@ take.
 `EDIT.BASL`. **The roles are what is shared, not the colours** — which is the entire point of
 having roles.
 
-One trap worth knowing: every palette writes the same array rather than `DIM`ming its own. **GPC
-rejects a second `DIM` of the same array even when only one of them can ever run** —
-`ARRAY REDEFINED`, at compile time.
+Every palette writes the same array and none `DIM`s its own. **A second `DIM` of an array stops the
+program** with `ARRAY REDEFINED`.
 
 ## The menus, and the flag that makes the GP drawing commands usable
 

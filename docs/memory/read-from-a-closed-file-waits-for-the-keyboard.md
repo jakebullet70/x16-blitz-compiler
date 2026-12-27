@@ -1,6 +1,6 @@
 ---
 name: read-from-a-closed-file-waits-for-the-keyboard
-description: "FIXED in runtime build 140, not released: INPUT#, GET#, LINPUT# and BINPUT# on a file that is not open read the keyboard, so the program stood still. SetChannel asks LKUPLA in front of the statement"
+description: "FIXED in runtime build 140, for 1.2.4: INPUT#, GET#, LINPUT# and BINPUT# on a file that is not open read the keyboard, so the program stood still. SetChannel asks LKUPLA in front of the statement"
 metadata:
   type: project
 ---
@@ -40,5 +40,5 @@ goes on as if nothing were wrong. Start the program with `-prg C.PRG -run` and t
 **Still open, in `TODO.md`:** `GET#` on a file opened on device 0 waits for a typed line, and `CMD` stays on
 after `PRINT#` and `INPUT#`.
 
-Related: [[file-io-error-in-gpdo-key-loop]], [[error-address-is-codeptr-plus-y]],
+Related: [[release-1-2-4-progress]], [[file-io-error-in-gpdo-key-loop]], [[error-address-is-codeptr-plus-y]],
 [[print-and-screen-drop-the-input-channel]].

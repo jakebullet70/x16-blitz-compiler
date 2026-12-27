@@ -373,8 +373,8 @@
 .
 .SV.START runs once before anything else. It DIMs the two arrays to SV.MAX%
 .and runs SV.INIT, and a second call does nothing. A program never DIMs the
-.arrays itself: the compiler takes one DIM of an array. GUI.INC.BL,
-.COMBO.INC.BL and MENUPULL.INC.BL call SV.START themselves.
+.arrays itself: a second DIM of an array stops it with ARRAY REDEFINED.
+.GUI.INC.BL, COMBO.INC.BL and MENUPULL.INC.BL call SV.START themselves.
 .
 .Blocks are whole 256-byte pages, which is what lets a handle's address live
 .in an ordinary %: a page number reaches 511 where a VRAM address is 17 bits

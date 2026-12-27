@@ -88,7 +88,8 @@
 .
 .  {N()}
 .      IS: the array's slot, which holds the base address of its data -- an
-.        element is two steps, as through GP.ARRPTR
+.        element is two steps, as through GP.ARRPTR. The slot holds 0 until
+.        the array's DIM or its first use in BASIC has run
 .
 .A name is letters, digits and dots, starting with a letter, up to 64
 .characters -- the same limit as BASLOAD. {DOC.GOT.OFF} works, so the dotted

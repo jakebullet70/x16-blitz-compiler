@@ -288,8 +288,9 @@ That is the difference from `STASH.INC.BL`, which cannot.
 | constants | `SV.VLO` `SV.VMID` `SV.VHI` `SV.DATA` `SV.VCTRL` `SV.LCONFIG` `SV.LMAPBASE` `SV.PORTLO` `SV.PORTLO.B` `SV.PORTHI` `SV.MEMCOPY` `SV.UP` `SV.HEADER` `SV.START.HANDLES` `SVGC.CHUNK` |
 
 `SV.START` runs once before anything else. It `DIM`s the two arrays to `SV.MAX%` and runs `SV.INIT`,
-and a second call does nothing. A program never `DIM`s the arrays itself: the compiler takes one
-`DIM` of an array. `GUI.INC.BL`, `COMBO.INC.BL` and `MENUPULL.INC.BL` call `SV.START` themselves.
+and a second call does nothing. A program never `DIM`s the arrays itself: a second `DIM` of an array
+stops it with `ARRAY REDEFINED`. `GUI.INC.BL`, `COMBO.INC.BL` and `MENUPULL.INC.BL` call `SV.START`
+themselves.
 
 **Blocks are whole 256-byte pages**, which is what lets a handle's address live in an ordinary
 `%`: a page number reaches 511 where a VRAM address is 17 bits and would not.

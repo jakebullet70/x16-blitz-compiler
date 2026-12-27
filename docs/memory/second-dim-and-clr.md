@@ -1,6 +1,6 @@
 ---
 name: second-dim-and-clr
-description: "FIXED in runtimes 137 and 138, not released: a second DIM raises ARRAY REDEFINED when it runs, CLR gives arrays their memory back, and an array used before its DIM is created 0..10 at its first use"
+description: "FIXED in runtimes 137 and 138, for 1.2.4: a second DIM raises ARRAY REDEFINED when it runs, CLR gives arrays their memory back, and an array used before its DIM is created 0..10 at its first use"
 metadata:
   type: project
 ---
@@ -35,7 +35,7 @@ table.
 
 **Limits:**
 - `{A()}` in a `GP.ASM` block is the address of the slot. It creates nothing. `DIM` the array or use it in
-  BASIC before the block reads the slot. Read from the code, not tested.
+  BASIC before the block reads the slot. The slot holds 0 until then.
 - The created array takes one place on the evaluation stack for each index, above the stack in use. The
   stack has 12 places and no check.
 
@@ -56,9 +56,4 @@ the first use, with the embedded runtime, the shared runtime and `NOSTRIP`. Of t
 build 136 had 14. The one left is `A(-1)`: `BAD ARRAY INDEX` for `?ILLEGAL QUANTITY ERROR`. Thirteen programs
 with `GP.BANKED` regions, `GP.IF` or `GP.ARRPTR` are right.
 
-**At the next release:** change the texts on the second `DIM` in `README.md`, `RELEASE-NOTES.md`,
-`GP-BASIC.md` section 8 and its help copies, the `DIM` warning at `SV.START`, both places on
-`STR.FIELD$`, and the trap in `GPC-BASIC-TOOLS-SRC/edit/readme.md`. Add the `{A()}` limit to the `{VAR}`
-table in `GP-BASIC.md`.
-
-See [[two-pass-compiler]] and [[runtime-storage-is-golden-ram]].
+See [[release-1-2-4-progress]], [[two-pass-compiler]] and [[runtime-storage-is-golden-ram]].

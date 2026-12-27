@@ -849,7 +849,7 @@ reads it, `STA {N%}` writes it, in the slot BASIC itself uses.
 | Form | Is |
 |---|---|
 | `{N}` `{N%}` `{N$}` | the scalar's slot |
-| `{N()}` | the **array's** slot, which holds the base address of its data — an element is two steps, as through `GP.ARRPTR` |
+| `{N()}` | the **array's** slot, which holds the base address of its data — an element is two steps, as through `GP.ARRPTR`. The slot holds 0 until the array's `DIM` or its first use in BASIC has run |
 
 A name is letters, digits and dots, starting with a letter, up to 64 characters — the same limit as
 BASLOAD. `{DOC.GOT.OFF}` works, so the dotted names used throughout the library are reachable from
@@ -2648,8 +2648,9 @@ dropdown and a message box over the dialog. `GUI.INC.BL`, `COMBO.INC.BL` and `ME
 `SV.START` themselves, so set `SV.MAX%` before the first box or dropdown opens. `SV.INIT` alone
 sets a new window with every handle given back.
 
-WARNING: The compiler takes one `DIM` of an array, and it is in `SV.START`. A program never `DIM`s
-`SV.PAGE%` or `SV.PAGES%` itself. It sets `SV.MAX%` and calls `GOSUB SV.START`.
+WARNING: `SV.START` holds the `DIM` of both arrays, and a second `DIM` of an array stops the program
+with `ARRAY REDEFINED`. A program never `DIM`s `SV.PAGE%` or `SV.PAGES%` itself. It sets `SV.MAX%`
+and calls `GOSUB SV.START`.
 
 `SV.BASE` and `SV.TOP` are the VRAM window in bytes, rounded in to whole 256-byte pages, and default
 to `$04000` and `$1AFFF`. `SV.MOVE%` works as `STASH.MOVE` does: `SV.RESTORE` puts the rectangle
@@ -3660,13 +3661,14 @@ the next read starts at a line boundary.
 **Do this** — a record cannot be one string. Make it N strings of 255, or keep it in a bank and
 copy out the part that is needed.
 
-### A second DIM of an array raises no error
+### A second DIM of an array is an error
 
-A `DIM` of an array that is already dimensioned raises no error. X16 BASIC stops with
-`?REDIM'D ARRAY ERROR`. What the second `DIM` does to the array is not defined. The cause is not
-yet known.
+A `DIM` of an array that is already dimensioned stops the program with `ARRAY REDEFINED`. X16 BASIC
+stops with `?REDIM'D ARRAY ERROR`. The first use of an array that has no `DIM` yet dimensions it to
+0..10, so a `DIM` after that use stops the program too.
 
-**Do this** — dimension each array once.
+**Do this** — put each `DIM` at the start of the program, where it runs once. `CLR` gives the arrays
+back, and a `DIM` after it is allowed.
 
 ### A GP.ASM label starting with A will not assemble
 

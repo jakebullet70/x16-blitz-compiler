@@ -1,14 +1,39 @@
-# GPC 1.2.3 release notes
+# GPC 1.2.4 release notes
 
-GPC 1.2.3 fixes four bugs of 1.2.2. The keywords, the library and the
+GPC 1.2.4 fixes seven bugs of 1.2.3. The keywords, the library and the
 samples are those of 1.2.0.
 
-- Download: `gpc-release-1.2.3.zip`.
+- Download: `gpc-release-1.2.4.zip`.
 - Target: X16 ROM R49.
-- Runtime: build 136.
+- Runtime: build 140.
 
 `README.md` covers using the compiler. `GPC-BASIC/GP-BASIC.md` is the
 manual for the language and the library.
+
+## Fixed in 1.2.4
+
+- A `DIM` that runs twice for the same array stops the program with
+  `ARRAY REDEFINED`, as X16 BASIC does with `?REDIM'D ARRAY ERROR`. In 1.2.3
+  it gave no error. A `DIM` after `CLR` runs.
+- A program can have more than one `DIM` line for the same array, as long as
+  only one of them runs. In 1.2.3 the compile stopped with
+  `ARRAY REDEFINED`.
+- An array used while its `DIM` has not run is dimensioned to 0..10, as in
+  X16 BASIC. In 1.2.3 `IF BIG THEN DIM A(100)` and then `A(5)=1` wrote over
+  other variables or stopped with `BAD ARRAY INDEX`. The limit of 32 arrays
+  with no `DIM` is gone.
+- `INPUT#`, `GET#`, `LINPUT#` and `BINPUT#` on a file that is not open stop
+  the program with `INPUT/OUTPUT ERROR`. In 1.2.3 the program waited for the
+  keyboard.
+- `PRINT#5` with nothing after it sends an empty line. In 1.2.3 it was a
+  `SYNTAX ERROR`.
+- `CMD 5` with nothing after it sends an empty line, as in X16 BASIC. In
+  1.2.3 it sent nothing. `CMD 5,;` sends nothing in both.
+- The address after a runtime error belongs to the statement that failed. In
+  1.2.3 these could name another line: `OUT OF MEMORY` in `DIM`, `LEFT$`,
+  `MID$`, `RIGHT$`, a string assignment, `GP.BSTR` and nested `GP.FN`;
+  `OUT OF DATA`; `OUT OF RANGE` in `^`; `PRINT#` to a file that is not open;
+  and a break at the start of a line.
 
 ## Fixed in 1.2.3
 
@@ -53,19 +78,24 @@ manual for the language and the library.
 - `INPUT#` past the end of a file, or on a file that does not exist, gives
   `""` or 0, and `ST` tells why. In 1.2.0 the program hung.
 
-## Upgrading from 1.2.2, 1.2.1 or 1.2.0
+## Upgrading from 1.2.3, 1.2.2, 1.2.1 or 1.2.0
 
 - Replace every file. The runtime and image files are now
-  `GPC.IMG.136.BIN`, `GP1.IMG.136.BIN`, `GPB.RT.136.BIN`,
-  `GPC.RT.136.BIN` and `GP1.RT.136.BIN`.
+  `GPC.IMG.140.BIN`, `GP1.IMG.140.BIN`, `GPB.RT.140.BIN`,
+  `GPC.RT.140.BIN` and `GP1.RT.140.BIN`.
 - Recompile a program to give it the fixes.
 - A shared program needs the runtime files of the version that compiled it:
-  build 135 for 1.2.2, 134 for 1.2.1 and 133 for 1.2.0. Recompile it, or keep
-  those files on the drive.
-- Look for a `%` variable that takes a calculated negative number. A result a
-  hair below a whole number now rounds down to the next one, as in X16 BASIC.
-  `A%=-.29*100` gave -29 and gives -30. Write `A%=INT(X+.5)` to round to the
-  nearest.
+  build 136 for 1.2.3, 135 for 1.2.2, 134 for 1.2.1 and 133 for 1.2.0.
+  Recompile it, or keep those files on the drive.
+- Look for a `DIM` that runs more than once, in a loop or in a subroutine.
+  It now stops the program with `ARRAY REDEFINED`. Move it to the start of
+  the program.
+- Look for `CMD n` with nothing after it. The file now starts with an empty
+  line. Write `CMD n,;` to leave it out.
+- From 1.2.2 or older, look for a `%` variable that takes a calculated
+  negative number. A result a hair below a whole number now rounds down to
+  the next one, as in X16 BASIC. `A%=-.29*100` gave -29 and gives -30. Write
+  `A%=INT(X+.5)` to round to the nearest.
 - From 1.2.1 or 1.2.0, look for `=` and `<>` between calculated numbers with
   a fraction. A long running total, or the difference of two near amounts,
   can now be unequal to its exact value. `23292.87-22665.82=627.05` is false,
@@ -93,7 +123,7 @@ before 1.2.0. Versions 1.0.0 and 1.1.0 went to testers only.
 - GPC.HELP, the manual on the X16.
 - More room for code. The largest `LOW CODE`:
 
-  | Build | 0.9.114 | 1.2.3 |
+  | Build | 0.9.114 | 1.2.4 |
   | --- | --- | --- |
   | self-contained, `CORE` | 18,432 | 22,272 |
   | self-contained, `GPBASIC` | - | 20,736 |
@@ -111,8 +141,8 @@ before 1.2.0. Versions 1.0.0 and 1.1.0 went to testers only.
 - The engine is `GPC.BIN`. It was `GPC.BLITZ.BIN`.
 - The compiler reads the source in two passes and writes the object
   straight to disk.
-- A self-contained compile copies its runtime from `GPC.IMG.136.BIN` and
-  `GP1.IMG.136.BIN`. Without them it stops with `NO RUNTIME IMAGE`.
+- A self-contained compile copies its runtime from `GPC.IMG.140.BIN` and
+  `GP1.IMG.140.BIN`. Without them it stops with `NO RUNTIME IMAGE`.
 - An input file that is not a tokenised BASIC PRG stops with
   `NOT A BASIC PRG FILE`. GPC.PRG checks the same at its prompt.
 - The engine scratches the last run's object and map before it compiles.
@@ -177,15 +207,15 @@ section 3 documents each one.
   slot's size. A `SPC(n)` line in a group declares an empty slot of n bytes,
   0 to 50.
 
-## Runtime, build 136
+## Runtime, build 140
 
-- A shared program loads one of two runtimes. `GPB.RT.136.BIN` holds the GP
-  handlers. `GPC.RT.136.BIN` holds the core only and leaves more room.
+- A shared program loads one of two runtimes. `GPB.RT.140.BIN` holds the GP
+  handlers. `GPC.RT.140.BIN` holds the core only and leaves more room.
 - Rarely used handlers run from bank 1. A shared program loads
-  `GP1.RT.136.BIN` beside its runtime. A self-contained program carries the
+  `GP1.RT.140.BIN` beside its runtime. A self-contained program carries the
   bank 1 code.
-- A missing runtime file is named on screen: `?RTB136`, `?RTC136` or
-  `?RT1136`.
+- A missing runtime file is named on screen: `?RTB140`, `?RTC140` or
+  `?RT1140`.
 - A runtime error inside a region prints the bank and the address, as in
   `$0C:AAF4`. GPC.ERR takes that form.
 - A program loaded by `LOAD` from a compiled program starts with every
@@ -282,8 +312,8 @@ A program `#INCLUDE`s the modules it uses, and pays only for those.
 
 ## Tools
 
-- GPC.PRG is a shared GP.BASIC program. It needs `GPB.RT.136.BIN` and
-  `GP1.RT.136.BIN` beside it.
+- GPC.PRG is a shared GP.BASIC program. It needs `GPB.RT.140.BIN` and
+  `GP1.RT.140.BIN` beside it.
 - GPC.HELP is the manual on the X16: `GPC.HELP.PRG`, `GPC.HELP.OVL` and
   `HELP-TXT/`. It has 76 topics and a page for each library module. An
   example program opens from the index in syntax colour.
@@ -314,9 +344,9 @@ Every sample carries its runtime and runs from its own folder, under
 - Replace every file from 0.9.114. `GPC.BLITZ.BIN` is now `GPC.BIN`. A
   script that loads the engine by name needs the new name. `GPC.INPUT`
   keeps its first four lines as they were.
-- Copy the runtime files with the compiler: `GPC.IMG.136.BIN`,
-  `GP1.IMG.136.BIN`, `GPB.RT.136.BIN`, `GPC.RT.136.BIN` and
-  `GP1.RT.136.BIN`.
+- Copy the runtime files with the compiler: `GPC.IMG.140.BIN`,
+  `GP1.IMG.140.BIN`, `GPB.RT.140.BIN`, `GPC.RT.140.BIN` and
+  `GP1.RT.140.BIN`.
 - Recompile every shared program. A 0.9.114 shared program needs the
   runtime from 0.9.114. Self-contained programs carry their runtime and keep
   running.
@@ -336,8 +366,6 @@ Every sample carries its runtime and runs from its own folder, under
 - Inside a `GP.ASM` block, an operand that names a label starting with `A`
   stops the compile with `PASS 1 SYNTAX ERROR`. `ASL A` is unaffected. Start
   the label with another letter.
-- A second `DIM` of a dimensioned array raises no error. X16 BASIC stops
-  with `?REDIM'D ARRAY ERROR`. Dimension each array once.
 - A `GP.ASM` `{VAR}` with a sigil or an array needs a `.SYM` from
   BASLOAD-GPC. Under ROM BASLOAD, `{N%}`, `{N$}`, `{N()}` and `{N%()}` stop
   the compile with `UNKNOWN VARIABLE IN {}`. A plain `{N}` works under
@@ -353,6 +381,14 @@ Every sample carries its runtime and runs from its own folder, under
   in `(A-B)=0`, which is exact.
 - Past the end of a file, `INPUT#` gives `""` or 0. X16 BASIC keeps the old
   value of the variable. Read `ST` after each `INPUT#`.
+- `CMD` stays on after a `PRINT#` or an `INPUT#`, and the next `PRINT` still
+  goes to the file. X16 BASIC ends `CMD` there. `CLOSE` of the file ends it
+  in both, so end with `PRINT#5:CLOSE 5`.
+- `GET#` from a file opened on device 0, the keyboard, waits for a typed
+  line. X16 BASIC gives `""` when no key is waiting. Use `GET`.
+- These raise an error in X16 BASIC and none in a compiled program:
+  `CHR$(300)`, `NOT 70000`, `EXP(999)`, and `READ A` of `DATA` that is not a
+  number.
 
 ## Licence
 

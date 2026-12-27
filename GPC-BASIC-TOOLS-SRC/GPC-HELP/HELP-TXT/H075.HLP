@@ -55,13 +55,15 @@
 .Do this -- a record cannot be one string. Make it N strings of 255, or keep
 .it in a bank and copy out the part that is needed.
 .
-=A second DIM of an array raises no error
+=A second DIM of an array is an error
 .
-.A DIM of an array that is already dimensioned raises no error. X16 BASIC
-.stops with ?REDIM'D ARRAY ERROR. What the second DIM does to the array is
-.not defined. The cause is not yet known.
+.A DIM of an array that is already dimensioned stops the program with ARRAY
+.REDEFINED. X16 BASIC stops with ?REDIM'D ARRAY ERROR. The first use of an
+.array that has no DIM yet dimensions it to 0..10, so a DIM after that use
+.stops the program too.
 .
-.Do this -- dimension each array once.
+.Do this -- put each DIM at the start of the program, where it runs once. CLR
+.gives the arrays back, and a DIM after it is allowed.
 .
 =A GP.ASM label starting with A will not assemble
 .

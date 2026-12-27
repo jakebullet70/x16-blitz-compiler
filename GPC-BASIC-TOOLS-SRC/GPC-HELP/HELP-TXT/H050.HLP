@@ -56,9 +56,9 @@
 .set SV.MAX% before the first box or dropdown opens. SV.INIT alone sets a new
 .window with every handle given back.
 .
-.WARNING: The compiler takes one DIM of an array, and it is in SV.START. A
-.program never DIMs SV.PAGE% or SV.PAGES% itself. It sets SV.MAX% and calls
-.GOSUB SV.START.
+.WARNING: SV.START holds the DIM of both arrays, and a second DIM of an array
+.stops the program with ARRAY REDEFINED. A program never DIMs SV.PAGE% or
+.SV.PAGES% itself. It sets SV.MAX% and calls GOSUB SV.START.
 .
 .SV.BASE and SV.TOP are the VRAM window in bytes, rounded in to whole
 .256-byte pages, and default to $04000 and $1AFFF. SV.MOVE% works as

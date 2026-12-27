@@ -1,6 +1,6 @@
 ---
 name: error-address-is-codeptr-plus-y
-description: "FIXED in runtime build 139, not released: nine places raised an error while Y was in use for something else, so the address after the @ named another line. A new .error_ needs the real Y first"
+description: "FIXED in runtime build 139, for 1.2.4: nine places raised an error while Y was in use for something else, so the address after the @ named another line. A new .error_ needs the real Y first"
 metadata:
   type: project
 ---
