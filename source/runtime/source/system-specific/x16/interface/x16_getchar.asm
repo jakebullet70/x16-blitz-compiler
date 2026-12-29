@@ -17,6 +17,8 @@
 ;						Get Input from Channel if available, else return 0
 ;										0 is the Keyboard
 ;
+;		For INPUT and INPUT#. GET and GET# read in get.asm.
+;
 ; ************************************************************************************************
 
 XGetCharacterFromChannel:
@@ -34,10 +36,10 @@ _XGetChannel:
 		jsr 	X16_READST 					; at end of file ?
 		and 	#$40 						; bit 6 is the KERNAL EOF flag (same test as linput.asm
 		bne 	_XGCEndOfFile 				; and st.asm). If so, stop here -- do not read past it.
-		jsr 	X16_CHRIN 					; read the next byte. CHRIN reads a channel properly;
-		ply 								; GETIN returns 0 for a serial device, which made INPUT#
-		plx 								; spin forever on the command channel (e.g. reading the
-		rts 								; DOS status to see whether a file exists).
+		jsr 	X16_CHRIN 					; read the next byte. On a file opened on device 0 CHRIN
+		ply 								; is the screen editor: it shows the typed line and gives
+		plx 								; it when Return is pressed, as INPUT# does in ROM BASIC.
+		rts
 _XGCEndOfFile:
 		ply 								; End of the channel's data: return CR, which ends the
 		plx 								; current INPUT line/field exactly as a delimiter would,

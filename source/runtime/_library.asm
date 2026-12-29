@@ -2988,6 +2988,9 @@ UnaryFre:	;; [fre]
 ;
 ;								GET char to stack as string
 ;
+;		GETIN, not CHRIN: on the keyboard it takes one key, or gives 0 when no key is waiting. CHRIN waits
+;		for a typed line, also on a file opened on device 0. On every other device the two are the same.
+;
 ; ************************************************************************************************
 
 		.section code
@@ -2998,18 +3001,21 @@ CommandXGet: ;; [get]
 		lda 	#1 							; 1 character space
 		jsr 	StringAllocTemp 	
 
-		jsr 	VectorGetCharacter 			; get a character
+		phy
+		phx
+		jsr 	LinputOpenChannel 			; the KERNAL reads from inputChannel
+		jsr 	X16_GETIN
+		plx
 		stz 	currentChannel 				; GET ends CMD, as in ROM BASIC. INPUT does not
 		cmp 	#0
 		beq 	_CGNone
 
-		phy
 		ldy 	#1 							; store char
 		sta 	(zsTemp),y
 		tya 								; store length.
 		sta 	(zsTemp)
-		ply
 _CGNone:		
+		ply
 		.exitcmd
 
 		.send code
@@ -4394,7 +4400,7 @@ _LAEOFOpen:
 ; ************************************************************************************************
 ;
 ;		Point the KERNAL's input at inputChannel, and afterwards put it back. Channel 0
-;		means the keyboard, which is CLRCHN's default, not a file to CHKIN.
+;		means the keyboard, which is CLRCHN's default, not a file to CHKIN. GET uses LinputOpenChannel too.
 ;
 ; ************************************************************************************************
 
@@ -9644,6 +9650,8 @@ CommandDebug: ;; [debug]
 ;						Get Input from Channel if available, else return 0
 ;										0 is the Keyboard
 ;
+;		For INPUT and INPUT#. GET and GET# read in get.asm.
+;
 ; ************************************************************************************************
 
 XGetCharacterFromChannel:
@@ -9661,10 +9669,10 @@ _XGetChannel:
 		jsr 	X16_READST 					; at end of file ?
 		and 	#$40 						; bit 6 is the KERNAL EOF flag (same test as linput.asm
 		bne 	_XGCEndOfFile 				; and st.asm). If so, stop here -- do not read past it.
-		jsr 	X16_CHRIN 					; read the next byte. CHRIN reads a channel properly;
-		ply 								; GETIN returns 0 for a serial device, which made INPUT#
-		plx 								; spin forever on the command channel (e.g. reading the
-		rts 								; DOS status to see whether a file exists).
+		jsr 	X16_CHRIN 					; read the next byte. On a file opened on device 0 CHRIN
+		ply 								; is the screen editor: it shows the typed line and gives
+		plx 								; it when Return is pressed, as INPUT# does in ROM BASIC.
+		rts
 _XGCEndOfFile:
 		ply 								; End of the channel's data: return CR, which ends the
 		plx 								; current INPUT line/field exactly as a delimiter would,

@@ -14,6 +14,9 @@
 ;
 ;								GET char to stack as string
 ;
+;		GETIN, not CHRIN: on the keyboard it takes one key, or gives 0 when no key is waiting. CHRIN waits
+;		for a typed line, also on a file opened on device 0. On every other device the two are the same.
+;
 ; ************************************************************************************************
 
 		.section code
@@ -24,18 +27,21 @@ CommandXGet: ;; [get]
 		lda 	#1 							; 1 character space
 		jsr 	StringAllocTemp 	
 
-		jsr 	VectorGetCharacter 			; get a character
+		phy
+		phx
+		jsr 	LinputOpenChannel 			; the KERNAL reads from inputChannel
+		jsr 	X16_GETIN
+		plx
 		stz 	currentChannel 				; GET ends CMD, as in ROM BASIC. INPUT does not
 		cmp 	#0
 		beq 	_CGNone
 
-		phy
 		ldy 	#1 							; store char
 		sta 	(zsTemp),y
 		tya 								; store length.
 		sta 	(zsTemp)
-		ply
 _CGNone:		
+		ply
 		.exitcmd
 
 		.send code

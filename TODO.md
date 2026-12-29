@@ -304,10 +304,22 @@ end `CMD` and `INPUT` does not, as in X16 BASIC.
 Two differences stay. `INPUT` shows its `?` on the screen while `CMD` is on, and X16 BASIC shows none. A `BLOAD`,
 `BSAVE`, `VLOAD`, or an `OPEN` or `CLOSE` of another disk file stops the output to the file in X16 BASIC and not in GPC.
 
-### `GET#` from the keyboard device waits for a line -- OPEN, raised 2026-12-26
+### `GET` takes one string variable only -- OPEN, raised 2026-12-27
 
-`OPEN 1,0:GET#1,X$` gives an empty string in X16 BASIC when no key is waiting. GPC reads the channel with `CHRIN`,
-which waits until a line is typed.
+X16 BASIC takes a list and numbers, in `GET` and in `GET#`. Measured on R49 with one program each.
+
+| statement | X16 BASIC | GPC |
+|---|---|---|
+| `GET A$,B$` and `GET#5,A$,B$` | reads one character for each variable | `SYNTAX ERROR` when the program gets there |
+| `GET N`, `GET N%` and `GET#5,N` | the digit, or 0 when no key is waiting | does not compile: `TYPE MISMATCH` |
+
+`CommandGetBody` in `source/compiler/source/commands/get.asm` compiles one variable and refuses a number.
+
+### `GET#` from the keyboard device waits for a line -- FIXED 2026-12-27, raised 2026-12-26
+
+`OPEN 1,0:GET#1,X$` gives an empty string in X16 BASIC when no key is waiting. GPC read the channel with `CHRIN`,
+which waits until a line is typed. `GET` now reads every channel with `GETIN`, as X16 BASIC does. `INPUT#`, `LINPUT#`
+and `BINPUT#` from the keyboard device take a typed line in both.
 
 ### `CMD 5` with nothing after it sends no empty line -- FIXED 2026-12-27, raised 2026-12-26
 

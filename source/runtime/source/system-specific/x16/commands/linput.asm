@@ -128,7 +128,7 @@ _LAEOFOpen:
 ; ************************************************************************************************
 ;
 ;		Point the KERNAL's input at inputChannel, and afterwards put it back. Channel 0
-;		means the keyboard, which is CLRCHN's default, not a file to CHKIN.
+;		means the keyboard, which is CLRCHN's default, not a file to CHKIN. GET uses LinputOpenChannel too.
 ;
 ; ************************************************************************************************
 

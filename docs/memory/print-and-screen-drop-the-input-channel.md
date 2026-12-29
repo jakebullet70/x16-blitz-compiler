@@ -40,8 +40,8 @@ the PRG. Any program including `BMX.INC.BL` must now have one or the compile sto
 `?STRING TOO LONG ERROR` naming neither the file nor the cause.
 
 **`FILEDIR.INC.BL` is safe, checked 2026-09-29**: its CHKIN, MACPTR loop and CLRCHN are all
-inside one blob. So are BASIC's own file statements -- `x16_getchar.asm` calls CHKIN before
-every CHRIN and `x16_printchar.asm` calls CHKOUT before every write, so `GET#`, `INPUT#`,
+inside one blob. So are BASIC's own file statements -- `x16_getchar.asm` and `get.asm` call
+CHKIN before every read and `x16_printchar.asm` calls CHKOUT before every write, so `GET#`, `INPUT#`,
 `LINPUT#` and `PRINT#` cannot hit this. The exposure is only hand-rolled KERNAL channel calls
 issued from BASIC. `MCIOUT` has the identical trap on the write side and is used nowhere yet.
 
