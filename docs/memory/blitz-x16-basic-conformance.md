@@ -1,6 +1,6 @@
 ---
 name: blitz-x16-basic-conformance
-description: Blitz-vs-stock-X16-BASIC conformance — the four lexer and semantics defects are fixed, the float PRINTER bug under them too, PEEK/SYS now honour BANK's ROM bank (build 133), and SLEEP 0 still diverges
+description: Blitz-vs-stock-X16-BASIC conformance — the four lexer and semantics defects are fixed, the float PRINTER bug under them too, PEEK/SYS now honour BANK's ROM bank (build 133), and SLEEP waits as the ROM's does (build 143)
 metadata:
   type: project
 ---
@@ -82,17 +82,24 @@ runs a call into $C000-$FFFF under it and restores `$01` after. `romBank` starts
 Measured: interpreted and compiled both print `49`, `255` after `BANK 0,4`, and `PEEK(1)` = 4 throughout.
 Test runner: source/scratch/peek133/run.py.
 
+## SLEEP -- FIXED in runtime build 143
+
+`XCommandSleep` (`source/runtime/source/system-specific/x16/commands/x16_sleep.asm`) waits for n+1 changes of the 60 Hz
+clock, as the ROM waits for n+1 interrupts. A bare `SLEEP` is `SLEEP 0`, the frame wait. Up to build 142 it waited n
+ticks, so `SLEEP 0` did not wait and `SLEEP 1` was the frame wait. A program written with `SLEEP 1` for a frame runs at
+half the pace when it is compiled again.
+
+The loop calls `XCheckStop`, so Ctrl+C ends the wait. `XCheckStop` reports the command at Y, and Y is past the `SLEEP`
+in a handler: the `dey` before the call keeps the error on the right line.
+
+**The trap in the test:** ROM BASIC looks at the stop flag before every statement. A program that sets the flag itself
+stops before its `SLEEP`. Set it from an interrupt routine during the wait. `STOP` also empties the keyboard buffer, and
+the flag stays set until the next key.
+
+The wait still hangs under `-testbench`, see [[gpc-for-step0-semantics]].
+
 ## Still open
 
-- **`SLEEP 0` does not wait, and stock X16 BASIC's does.** GPC ships its own `XCommandSleep`
-  (`source/runtime/source/system-specific/x16/commands/x16_sleep.asm`) rather than calling the ROM's. It
-  reads the 60 Hz jiffy clock, adds the argument, and busy-waits for equality, so it waits *n* ticks
-  where the ROM waits *n+1* VSYNC events. At 1 or more the gap is one frame and invisible; at 0 it is
-  the whole wait, so `SLEEP 0` and bare `SLEEP` return at once instead of at the next frame boundary.
-  The symptom is a loop running flat out, not a hang. **`SLEEP 1` IS the frame wait** — one tick is one
-  VSYNC — which is why prog8's `sys.waitvsync()` needs no `GP.VSYNC` here. Written up in `TODO.md` under
-  Bugs, 24th September 2026. The same busy-wait is the `-testbench` hang in
-  [[gpc-for-step0-semantics]].
 - **Cosmetic only:** Blitz prints `0.5`, real X16 BASIC prints `.5` (no leading zero). Trailing zeros are now gone.
 - `STR$` passes 8 decimal places, `PRINT` passes 7 — both go through the same rounding now.
 

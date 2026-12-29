@@ -10159,7 +10159,7 @@ CommandScreen: ;; [screen]
 ; ************************************************************************************************
 ;
 ;		Name:		x16_sleep.asm
-;		Purpose:	Sleep for n ticks
+;		Purpose:	Sleep for n+1 ticks
 ;		Created:	9th May 2023
 ;		Reviewed: 	No
 ;		Author:		Paul Robson (paul@robsons.org.uk)
@@ -10171,7 +10171,11 @@ CommandScreen: ;; [screen]
 
 ; ************************************************************************************************
 ;
-;									Sleep for N ticks.
+;									Sleep for N+1 ticks.
+;
+;		As in ROM BASIC, SLEEP 0 waits for the next tick of the 60 Hz clock. Each pass of the loop waits
+;		for the clock to change and takes one off the count in stack slot 0. Ctrl+C stops the program
+;		inside the wait.
 ;
 ; ************************************************************************************************
 
@@ -10179,23 +10183,29 @@ XCommandSleep: ;; [!sleep]
 		.entercmd
 		phy
 		.floatinteger 						; make everything integer
-		dex
 		jsr 	XReadClock 					; read clock to YXA
-		;
-		clc 								; calculate end time in zTemp0
-		adc 	NSMantissa0
-		sta 	zTemp0
-		txa
-		adc 	NSMantissa1
-		sta 	zTemp0+1
+_XCNext:
+		sta 	zTemp0 						; the tick now running
 
 _XCWait:
-		jsr 	XReadClock 					; and wait for it.
+		ply 								; XCheckStop reports the command at Y. Y is past
+		phy 								; SLEEP here, so step back one.
+		dey
+		jsr 	XCheckStop
+		jsr 	XReadClock 					; wait for the next tick
 		cmp 	zTemp0
-		bne 	_XCWait
-		cpx 	zTemp0+1
-		bne 	_XCWait
+		beq 	_XCWait
+		;
+		ldy 	NSMantissa0 				; count down, and leave when it was zero. A holds
+		bne 	_XCLow 						; the new tick for _XCNext.
+		ldy 	NSMantissa1
+		beq 	_XCDone
+		dec 	NSMantissa1
+_XCLow:
+		dec 	NSMantissa0
+		bra 	_XCNext
 
+_XCDone:
 		ldx 	#$FF
 		ply
 		.exitcmd

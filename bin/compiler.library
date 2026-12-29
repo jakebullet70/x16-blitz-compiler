@@ -6351,7 +6351,7 @@ _OCCDefault:
 ;		OptionalParameterCompile this argument has no leading comma to key off -- it is the
 ;		first and only parameter -- so absence is end-of-statement, tested exactly as
 ;		CommandRESTORE tests its optional line number (a ':' or EOL). When absent we push 0,
-;		so bare SLEEP compiles to SLEEP 0 (an immediate return in the runtime handler).
+;		so bare SLEEP compiles to SLEEP 0, which waits for the next tick.
 ;
 ; ************************************************************************************************
 

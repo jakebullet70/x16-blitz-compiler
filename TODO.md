@@ -385,32 +385,19 @@ Past the end of a pool, BASLOAD stops with OUT OF VARIABLE NAMES. The fix is in
 
 A program that uses a name starting `[ \ ] ^ _` does not run in ROM BASIC.
 
-### `SLEEP 0` returns at once, where stock X16 BASIC waits a frame
+### `SLEEP` waits one tick less than X16 BASIC, and Ctrl+C does not end it -- FIXED 2026-12-29, raised 2026-09-24
 
-GPC does not call the ROM's `SLEEP`. `XCommandSleep`
-(`source/runtime/source/system-specific/x16/commands/x16_sleep.asm`) reads the 60 Hz jiffy clock, adds
-the argument to it, and busy-waits until the clock reaches that value. So `SLEEP n` here waits **n**
-ticks. The ROM waits **n+1** VSYNC events, and the reference says so: *"`SLEEP` with no arguments is
-equivalent to `SLEEP 0`, which waits until the beginning of the next frame"*
-(`docs/x16/X16 Reference - 04 - BASIC.md:2756`).
+`SLEEP n` waited n ticks of the 60 Hz clock, and `SLEEP 0` and a bare `SLEEP` did not wait. X16 BASIC waits n+1, and it
+stops inside the wait on Ctrl+C. Runtime build 143 does both. `XCommandSleep`
+(`source/runtime/source/system-specific/x16/commands/x16_sleep.asm`) counts the changes of the clock, and it calls
+`XCheckStop` while it waits. The error names the line of the `SLEEP`.
 
-At an argument of 1 or more the difference is one frame and nothing notices. At 0 it is the whole
-wait: the end time comes out equal to the current time, the first compare matches, and the handler
-returns without waiting. Bare `SLEEP` compiles to `SLEEP 0` (`gensupport.asm:130`), so it returns at
-once too.
+**A bare `SLEEP` is the frame wait.** One tick is one VSYNC. `SLEEP 1` waits for two.
 
-**The symptom is a program that runs flat out, not one that stops.** A loop ported from X16 BASIC and
-paced by a bare `SLEEP` loses its pacing with no error and no output to show for it.
+One difference stays. X16 BASIC stops with `?ILLEGAL QUANTITY ERROR` below 0 and above 65535. GPC takes a negative
+number without its sign, and the low 16 bits of a larger one.
 
-**`SLEEP 1` is the frame wait.** One jiffy tick is one VSYNC, so it returns on a frame boundary. That
-is prog8's `sys.waitvsync()`, already compiled into every program, and the reason there is no
-`GP.VSYNC` to add.
-
-Matching the ROM means adding one to the argument before the add, which moves every existing `SLEEP`
-in the tree along by a frame. Decide that before touching it.
-
-**Trap, unchanged either way:** `SLEEP` never returns under headless `-testbench`. The jiffy clock
-does not advance without the VERA VSYNC interrupt, and the wait is an exact-equality compare.
+**Trap:** `SLEEP` never returns under headless `-testbench`. The clock does not advance without the VERA VSYNC interrupt.
 
 
 ### `GP.FN` on a string-returning verb aliases — FIXED 2026-09-13, found 2026-09-08
