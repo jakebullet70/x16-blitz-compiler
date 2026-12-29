@@ -1,6 +1,6 @@
 ---
 name: get-reads-with-getin
-description: "FIXED in runtime build 142: GET# on a file opened on device 0 waited for a typed line. GET reads every channel with GETIN, INPUT# with CHRIN. On every device but the keyboard the two are the same code"
+description: "FIXED in runtime build 142: GET# on a file opened on device 0 waited for a typed line. GET reads every channel with GETIN, INPUT# with CHRIN. On every device but the keyboard the two are the same code. A list or a number in GET uses the READ loop of the compiler"
 metadata:
   type: project
 ---
@@ -28,7 +28,11 @@ file take 185 jiffies, 202 in build 141 and 355 in ROM BASIC.
 **The trap in the test:** a program that waits for a key also takes the text an emulator types. Put the keys in the
 KERNAL's buffer from the program, with the character in `$30C` and `SYS $FEC3`, and type nothing.
 
-**Still open, in `TODO.md`:** `GET A$,B$` and `GET N` do not compile.
+**Lists and numbers, compiler only:** `CommandGetBody` shares the loop of `READ` and `INPUT`, `CommandReadInputCommon` in
+`read.asm`. A string compiles to `[get]` for each variable, a number to `[get]` and `VAL`. Every `[get]` does its own
+`CHKIN`, so a list past the end of the file reads as separate `GET#` statements do. ROM BASIC does one `CHKIN` for each
+statement, and its extra variables get `CHR$(13)`. `VAL` never raises an error, so a letter at `GET N` gives 0 where ROM
+BASIC stops with `?SYNTAX ERROR`. The table is in `TODO.md`.
 
 Related: [[read-from-a-closed-file-waits-for-the-keyboard]], [[cmd-and-the-two-channels]],
 [[print-and-screen-drop-the-input-channel]].

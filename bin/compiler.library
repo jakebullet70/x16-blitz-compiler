@@ -6528,22 +6528,9 @@ CommandGET:
 		rts
 
 CommandGetBody:
-		jsr 	GetNextNonSpace 			; get the first character
-		jsr 	GetReferenceTerm 			; identify variable to assign to
-		pha
-		and 	#NSSTypeMask 				; check if it is a string
-		cmp 	#NSSString
-		bne 	_CGType
-
-		lda 	#PCD_GET 					; compile GET
-		jsr 	WriteCodeByte
-		sec
-		pla
-		jsr		GetSetVariable
-		rts
-
-_CGType:
-		.error_type
+		ldx 	#PCD_VAL 					; a number is the VAL of the character
+		ldy 	#PCD_GET
+		jmp 	CommandReadInputCommon
 
 		.send code
 
@@ -14933,7 +14920,8 @@ CommandREAD:
 		ldx 	#PCD_READ
 		ldy 	#PCD_READDOLLAR
 ;
-;		Code shared by READ and INPUT
+;		Code shared by READ, INPUT and GET. X is the p-code that gives a number, Y the one that gives a
+;		string. GET has no p-code for a number: X is VAL, and GET is written before it.
 ;
 CommandReadInputCommon:
 		stx 	numberPCode
@@ -14948,10 +14936,15 @@ _CRLoop:
 		and 	#NSSTypeMask 				; is it a string ?
 		cmp 	#NSSString
 		beq 	_CRString
-		lda 	numberPCode 				; output read/input
+		lda 	stringPCode
+		cmp 	#PCD_GET 					; GET gets the character for VAL
+		bne 	_CRNumber
+		jsr 	WriteCodeByte
+_CRNumber:
+		lda 	numberPCode 				; output read/input/val
 		bra 	_CRHaveType
 _CRString:		
-		lda 	stringPCode					; output read$/input$
+		lda 	stringPCode					; output read$/input$/get
 _CRHaveType:		
 		jsr 	WriteCodeByte 				; so we have one typed data item.
 		pla 								; restore type

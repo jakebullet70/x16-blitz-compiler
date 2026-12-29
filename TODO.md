@@ -304,16 +304,20 @@ end `CMD` and `INPUT` does not, as in X16 BASIC.
 Two differences stay. `INPUT` shows its `?` on the screen while `CMD` is on, and X16 BASIC shows none. A `BLOAD`,
 `BSAVE`, `VLOAD`, or an `OPEN` or `CLOSE` of another disk file stops the output to the file in X16 BASIC and not in GPC.
 
-### `GET` takes one string variable only -- OPEN, raised 2026-12-27
+### `GET` takes one string variable only -- FIXED 2026-12-29, raised 2026-12-27
 
-X16 BASIC takes a list and numbers, in `GET` and in `GET#`. Measured on R49 with one program each.
+`GET A$,B$` stopped with `SYNTAX ERROR` when the program got there, and `GET N` did not compile. `GET` and `GET#` now
+take a list of string and number variables, as in X16 BASIC. `CommandGetBody` in `get.asm` uses the loop of `READ` and
+`INPUT`, `CommandReadInputCommon` in `read.asm`. A number is the `VAL` of the character. The runtime is not changed.
 
-| statement | X16 BASIC | GPC |
+Four differences stay. Measured on R49 with one program each.
+
+| case | X16 BASIC | GPC |
 |---|---|---|
-| `GET A$,B$` and `GET#5,A$,B$` | reads one character for each variable | `SYNTAX ERROR` when the program gets there |
-| `GET N`, `GET N%` and `GET#5,N` | the digit, or 0 when no key is waiting | does not compile: `TYPE MISMATCH` |
-
-`CommandGetBody` in `source/compiler/source/commands/get.asm` compiles one variable and refuses a number.
+| `GET N` and a letter, a quote or Return | `?SYNTAX ERROR` | 0 |
+| `GET N` and a comma or a colon | 0 and `?EXTRA IGNORED` | 0 |
+| `GET N,M` and a comma, then 7 | 0 and 0 | 0 and 7 |
+| `GET#5,A$,B$` past the end of the file | `CHR$(13)` in each extra variable, `ST` is 64 | `""`, `ST` is 66 |
 
 ### `GET#` from the keyboard device waits for a line -- FIXED 2026-12-27, raised 2026-12-26
 

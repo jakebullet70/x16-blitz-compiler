@@ -30,22 +30,9 @@ CommandGET:
 		rts
 
 CommandGetBody:
-		jsr 	GetNextNonSpace 			; get the first character
-		jsr 	GetReferenceTerm 			; identify variable to assign to
-		pha
-		and 	#NSSTypeMask 				; check if it is a string
-		cmp 	#NSSString
-		bne 	_CGType
-
-		lda 	#PCD_GET 					; compile GET
-		jsr 	WriteCodeByte
-		sec
-		pla
-		jsr		GetSetVariable
-		rts
-
-_CGType:
-		.error_type
+		ldx 	#PCD_VAL 					; a number is the VAL of the character
+		ldy 	#PCD_GET
+		jmp 	CommandReadInputCommon
 
 		.send code
 
