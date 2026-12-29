@@ -1698,15 +1698,18 @@ _ENNoRestart:
 		beq 	_ESTAHighState
 		cmp 	#ESTA_Decimal
 		beq 	_ESTADecimalState
-		cmp 	#ESTA_ExpSign
-		beq 	_ESTAToExpSign
+		pla
+		cmp 	#"." 						; in the exponent. A decimal point ends the number.
+		beq 	_ESTAToConstruct
+		pha
+		lda 	encodeState
 		cmp 	#ESTA_Exp
 		beq 	_ESTAToExp
-		.debug 								; should not happen !
-_ESTAToExpSign:
 		jmp 	_ESTAExpSignState
 _ESTAToExp:
 		jmp 	_ESTAExpState
+_ESTAToConstruct:
+		jmp 	ENConstructFinal
 
 		; --------------------------------------------------------------------
 		;
@@ -1777,9 +1780,7 @@ _ESTASwitchFloat:
 _ESTADecimalState:
 		pla 								; digit.
 		cmp 	#"." 						; a second decimal point ends the number.
-		bne 	_ESTADNotPoint 				; (out of branch range for beq _ENFail)
-		jmp 	_ENFail
-_ESTADNotPoint:
+		beq 	_ESTAToConstruct
 		cmp 	#"E" 						; exponent, e.g. 9.2E5
 		beq 	_ESTASwitchExponent
 		;

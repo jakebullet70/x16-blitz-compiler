@@ -51,9 +51,9 @@ VectorTable:
 	.word	BankEnter                ; $ad oval, Command_OVAL in bank 1
 	.word	BankEnter                ; $ae ring, Command_RING in bank 1
 	.word	Unary16Hex               ; $af hex$
-	.word	CommandXInput            ; $b0 input
-	.word	CommandInputString       ; $b1 input$
-	.word	CommandInputReset        ; $b2 input.start
+	.word	BankEnter                ; $b0 input, CommandXInput in bank 1
+	.word	BankEnter                ; $b1 input$, CommandInputString in bank 1
+	.word	BankEnter                ; $b2 input.start, CommandInputReset in bank 1
 	.word	UnaryLen                 ; $b3 len
 	.word	LinkFloatCompare         ; $b4 f.cmp
 	.word	LinkDivideInt32          ; $b5 int.div
@@ -247,9 +247,9 @@ BankVectorTable:
 	.word	Command_OVAL             ; $ad oval
 	.word	Command_RING             ; $ae ring
 	.word	Unimplemented            ; $af hex$
-	.word	Unimplemented            ; $b0 input
-	.word	Unimplemented            ; $b1 input$
-	.word	Unimplemented            ; $b2 input.start
+	.word	CommandXInput            ; $b0 input
+	.word	CommandInputString       ; $b1 input$
+	.word	CommandInputReset        ; $b2 input.start
 	.word	Unimplemented            ; $b3 len
 	.word	Unimplemented            ; $b4 f.cmp
 	.word	Unimplemented            ; $b5 int.div

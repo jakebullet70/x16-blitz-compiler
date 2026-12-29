@@ -39,11 +39,11 @@ ValReadBuffer:
 
 ; ************************************************************************************************
 ;
-;		Evaluate the string at zTemp0 into S[X]. Carry set: something in it is not part of the number.
+;		Evaluate the string at zTemp0 into S[X]. Carry set: something in it is not part of the number, and
+;		A is the first such character.
 ;
 ;		The value is that of the leading numeric part, or 0 when there is none, as VAL gives in ROM
-;		BASIC: VAL("")=0, VAL("AB")=0, VAL("12AB")=12. READ takes the carry as an error. VAL and INPUT
-;		do not look at it.
+;		BASIC: VAL("")=0, VAL("AB")=0, VAL("12AB")=12. READ and INPUT look at the carry, VAL does not.
 ;
 ;		Spaces count for nothing, inside a number too: "- 1 2" is -12.
 ;
@@ -79,6 +79,7 @@ _VMCStopped:
 		bne 	_VMCReturn
 		jsr		FloatNegate 				; negate it.
 _VMCReturn:
+		lda 	(zTemp0),y
 		cpy 	#1 							; Y is 0 when the whole string was used
 		ply
 		rts

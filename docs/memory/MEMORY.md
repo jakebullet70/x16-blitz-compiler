@@ -57,7 +57,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [Scalar variable space caps at 4,096 bytes](scalar-variable-space-caps-at-4096.md) — 11-bit halved operand, now checked; [every scalar was allocated 6 bytes](every-scalar-allocated-six-bytes.md), FIXED
 - [PROGRAM TOO BIG was the workspace](program-too-big-fires-early.md) — FIXED; the line table holds 12,286 code lines in six bank pairs, STRPageLine alone pages it; [OUT OF MEMORY $02B8](gpbmods-out-of-memory-02b8.md) was StartRuntime never setting X
 - [SHARED p-code cap is RTBASE](gpc-shared-pcode-cap-is-rtbase.md) — 22,016 bytes, not $9F00; [the full slack table](gpc-blitz-runtime-slack-and-limits.md)
-- [Run-side workspace, read from the PRG](run-side-workspace-read-from-the-prg.md) — two bootstrap page numbers give the budget; [35 B cushion below GPBase](gpc-core-page-cushion-below-gpbase.md)
+- [Run-side workspace, read from the PRG](run-side-workspace-read-from-the-prg.md) — two bootstrap page numbers give the budget; [9 B cushion below GPBase](gpc-core-page-cushion-below-gpbase.md)
 - [Compiler-emitted bank switch](compiler-emitted-bank-switch.md) — .bgosub emitted, shims deleted; [banks work in progress](banks-work-in-progress.md), HANDLER-BANK at step 28, uncommitted
 - [Opcode numbers follow handler order](opcode-numbers-follow-handler-order.md) — moving a `;;` handler renumbers p-code
 - [Library sizes owed to help](library-sizes-belong-in-help.md) — runtime 10,495 B CORE / 12,031 GP.BASIC embedded; GPC-BASIC costs only what you #INCLUDE; [Runtime footprint](blitz-x16-runtime-footprint.md) — build 133 sizes and how to shrink it
@@ -101,7 +101,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 - [FOR STEP 0 semantics](gpc-for-step0-semantics.md) — STEP 0 needs EXACT equality. FIXED 2026-07-13 in `next.asm` and `for.asm`
 - [FOR 1 TO 0 runs once](gpc-basic-for-loop-runs-once.md) — guard every FOR 1 TO LEN(); [Empty INPUT gives ""](gpc-input-empty-line.md) — FIXED; ROM keeps the old value, a chosen divergence
 - [GPC JOY high byte diverges](gpc-joy-high-byte-diverges.md) — FIXED in runtime build 129; [GPC PSGVOL and FMVOL were inverted](gpc-psgvol-fmvol-inverted.md) — FIXED in runtime build 130
-- [X16 BASIC conformance](blitz-x16-basic-conformance.md) — 4 defects fixed, PEEK/SYS ROM bank fixed in build 133, `SLEEP` in 143, `READ` of text in 144; a bare `SLEEP` is the frame wait
+- [X16 BASIC conformance](blitz-x16-basic-conformance.md) — 4 defects fixed, PEEK/SYS ROM bank fixed in build 133, `SLEEP` in 143, `READ` of text in 144, `INPUT` of text in 145; a bare `SLEEP` is the frame wait
 - [Interpreter LOAD chain is safe](x16-interpreter-load-chain-is-safe.md) — R49 moves VARTAB
 - [No END crashed at exit, FIXED in 1.2.1](program-without-end-crashes.md) — objects from 1.2.0 or older still crash
 - [X16 BASIC coverage](gpc-x16-basic-coverage.md) — the 7 lexer blockers on valid X16 BASIC

@@ -10,7 +10,11 @@
 ; ************************************************************************************************
 ; ************************************************************************************************
 
-		.section 	code
+;
+;		All of INPUT runs from bank 1. GetStringToBuffer in low RAM calls InputLookNext and InputBumpNext
+;		while bank 1 is selected.
+;
+		.section 	banked
 
 ; ************************************************************************************************
 ;
@@ -22,9 +26,42 @@ CommandXInput: ;; [input]
 		.entercmd
 		phy 								; save Y
 		jsr 	InputStringToBuffer 		; input from keyboard
-		jsr 	ValReadBuffer 				; make it a number. Text counts as 0.
+		jsr 	ValReadBuffer 				; make it a number
+		bcc 	_CXINumber
+		cmp 	#":" 						; a colon ends the number, as in ROM BASIC
+		bne 	_CXIText
+_CXINumber:
 		ply 								; restore Y
-		.exitcmd
+		.exitbank
+
+_CXIText:
+		ply
+		lda 	inputChannel 				; INPUT# has nobody to ask again
+		beq 	_CXIRedo
+		.error_value
+		;
+		;		As in ROM BASIC the whole INPUT starts again, with its prompt and its first variable.
+		;
+_CXIRedo:
+		tax 								; X is 0, the screen
+		tay
+_CXIPrint:
+		lda 	InputRedoText,y
+		jsr 	XPrintCharacterToChannel
+		iny
+		cpy 	#InputRedoEnd-InputRedoText
+		bne 	_CXIPrint
+		lda 	inputStart 					; back to the code after [input.start]
+		sta 	codePtr
+		lda 	inputStart+1
+		sta 	codePtr+1
+		ldy 	inputStartY
+		ldx 	inputStartX
+		bra 	InputNeedLine
+
+InputRedoText:
+		.text 	"?REDO FROM START",13
+InputRedoEnd:
 
 CommandInputString: ;; [input$]
 		.entercmd
@@ -33,7 +70,7 @@ CommandInputString: ;; [input$]
 		inx 								; make space on stack
 		jsr 	LinputResult 				; the buffer as a string
 		ply 								; restore Y
-		.exitcmd
+		.exitbank
 
 ; ************************************************************************************************
 ;
@@ -41,15 +78,25 @@ CommandInputString: ;; [input$]
 ;		prompts for one. An empty line and a used-up line both have a zero at InputBufferPos, so
 ;		the buffer itself cannot say which it is.
 ;
+;		[input.start] is the first code of the statement, before the prompt. It keeps its place for
+;		?REDO FROM START.
+;
 ; ************************************************************************************************
 
 InputNoLine = $FF
 
 CommandInputReset: ;; [input.start]
 		.entercmd
+		stx 	inputStartX
+		sty 	inputStartY
+		lda 	codePtr
+		sta 	inputStart
+		lda 	codePtr+1
+		sta 	inputStart+1
+InputNeedLine:
 		lda 	#InputNoLine
 		sta 	InputBufferPos
-		.exitcmd
+		.exitbank
 
 ; ************************************************************************************************
 ;
@@ -214,7 +261,7 @@ IGNLEchoIfScreen:
 _IGNLEExit:				
 		rts
 
-		.send 	code
+		.send 	banked
 		
 		.section storage
 InputBuffer:
@@ -222,6 +269,12 @@ InputBuffer:
 InputBufferPos:
 		.fill 	1
 inputStatus: 								; the status of the byte InputGetNewLine read last
+		.fill 	1
+inputStart: 								; codePtr, Y and X at the start of the statement
+		.fill 	2
+inputStartY:
+		.fill 	1
+inputStartX:
 		.fill 	1
 		.send storage
 

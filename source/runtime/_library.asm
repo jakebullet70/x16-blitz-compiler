@@ -3678,7 +3678,11 @@ IndStringWrite:
 ; ************************************************************************************************
 ; ************************************************************************************************
 
-		.section 	code
+;
+;		All of INPUT runs from bank 1. GetStringToBuffer in low RAM calls InputLookNext and InputBumpNext
+;		while bank 1 is selected.
+;
+		.section 	banked
 
 ; ************************************************************************************************
 ;
@@ -3690,9 +3694,42 @@ CommandXInput: ;; [input]
 		.entercmd
 		phy 								; save Y
 		jsr 	InputStringToBuffer 		; input from keyboard
-		jsr 	ValReadBuffer 				; make it a number. Text counts as 0.
+		jsr 	ValReadBuffer 				; make it a number
+		bcc 	_CXINumber
+		cmp 	#":" 						; a colon ends the number, as in ROM BASIC
+		bne 	_CXIText
+_CXINumber:
 		ply 								; restore Y
-		.exitcmd
+		.exitbank
+
+_CXIText:
+		ply
+		lda 	inputChannel 				; INPUT# has nobody to ask again
+		beq 	_CXIRedo
+		.error_value
+		;
+		;		As in ROM BASIC the whole INPUT starts again, with its prompt and its first variable.
+		;
+_CXIRedo:
+		tax 								; X is 0, the screen
+		tay
+_CXIPrint:
+		lda 	InputRedoText,y
+		jsr 	XPrintCharacterToChannel
+		iny
+		cpy 	#InputRedoEnd-InputRedoText
+		bne 	_CXIPrint
+		lda 	inputStart 					; back to the code after [input.start]
+		sta 	codePtr
+		lda 	inputStart+1
+		sta 	codePtr+1
+		ldy 	inputStartY
+		ldx 	inputStartX
+		bra 	InputNeedLine
+
+InputRedoText:
+		.text 	"?REDO FROM START",13
+InputRedoEnd:
 
 CommandInputString: ;; [input$]
 		.entercmd
@@ -3701,7 +3738,7 @@ CommandInputString: ;; [input$]
 		inx 								; make space on stack
 		jsr 	LinputResult 				; the buffer as a string
 		ply 								; restore Y
-		.exitcmd
+		.exitbank
 
 ; ************************************************************************************************
 ;
@@ -3709,15 +3746,25 @@ CommandInputString: ;; [input$]
 ;		prompts for one. An empty line and a used-up line both have a zero at InputBufferPos, so
 ;		the buffer itself cannot say which it is.
 ;
+;		[input.start] is the first code of the statement, before the prompt. It keeps its place for
+;		?REDO FROM START.
+;
 ; ************************************************************************************************
 
 InputNoLine = $FF
 
 CommandInputReset: ;; [input.start]
 		.entercmd
+		stx 	inputStartX
+		sty 	inputStartY
+		lda 	codePtr
+		sta 	inputStart
+		lda 	codePtr+1
+		sta 	inputStart+1
+InputNeedLine:
 		lda 	#InputNoLine
 		sta 	InputBufferPos
-		.exitcmd
+		.exitbank
 
 ; ************************************************************************************************
 ;
@@ -3882,7 +3929,7 @@ IGNLEchoIfScreen:
 _IGNLEExit:				
 		rts
 
-		.send 	code
+		.send 	banked
 		
 		.section storage
 InputBuffer:
@@ -3890,6 +3937,12 @@ InputBuffer:
 InputBufferPos:
 		.fill 	1
 inputStatus: 								; the status of the byte InputGetNewLine read last
+		.fill 	1
+inputStart: 								; codePtr, Y and X at the start of the statement
+		.fill 	2
+inputStartY:
+		.fill 	1
+inputStartX:
 		.fill 	1
 		.send storage
 
@@ -8724,11 +8777,11 @@ ValReadBuffer:
 
 ; ************************************************************************************************
 ;
-;		Evaluate the string at zTemp0 into S[X]. Carry set: something in it is not part of the number.
+;		Evaluate the string at zTemp0 into S[X]. Carry set: something in it is not part of the number, and
+;		A is the first such character.
 ;
 ;		The value is that of the leading numeric part, or 0 when there is none, as VAL gives in ROM
-;		BASIC: VAL("")=0, VAL("AB")=0, VAL("12AB")=12. READ takes the carry as an error. VAL and INPUT
-;		do not look at it.
+;		BASIC: VAL("")=0, VAL("AB")=0, VAL("12AB")=12. READ and INPUT look at the carry, VAL does not.
 ;
 ;		Spaces count for nothing, inside a number too: "- 1 2" is -12.
 ;
@@ -8764,6 +8817,7 @@ _VMCStopped:
 		bne 	_VMCReturn
 		jsr		FloatNegate 				; negate it.
 _VMCReturn:
+		lda 	(zTemp0),y
 		cpy 	#1 							; Y is 0 when the whole string was used
 		ply
 		rts
@@ -8922,9 +8976,9 @@ VectorTable:
 	.word	BankEnter                ; $ad oval, Command_OVAL in bank 1
 	.word	BankEnter                ; $ae ring, Command_RING in bank 1
 	.word	Unary16Hex               ; $af hex$
-	.word	CommandXInput            ; $b0 input
-	.word	CommandInputString       ; $b1 input$
-	.word	CommandInputReset        ; $b2 input.start
+	.word	BankEnter                ; $b0 input, CommandXInput in bank 1
+	.word	BankEnter                ; $b1 input$, CommandInputString in bank 1
+	.word	BankEnter                ; $b2 input.start, CommandInputReset in bank 1
 	.word	UnaryLen                 ; $b3 len
 	.word	LinkFloatCompare         ; $b4 f.cmp
 	.word	LinkDivideInt32          ; $b5 int.div
@@ -9118,9 +9172,9 @@ BankVectorTable:
 	.word	Command_OVAL             ; $ad oval
 	.word	Command_RING             ; $ae ring
 	.word	Unimplemented            ; $af hex$
-	.word	Unimplemented            ; $b0 input
-	.word	Unimplemented            ; $b1 input$
-	.word	Unimplemented            ; $b2 input.start
+	.word	CommandXInput            ; $b0 input
+	.word	CommandInputString       ; $b1 input$
+	.word	CommandInputReset        ; $b2 input.start
 	.word	Unimplemented            ; $b3 len
 	.word	Unimplemented            ; $b4 f.cmp
 	.word	Unimplemented            ; $b5 int.div

@@ -1,6 +1,6 @@
 ---
 name: blitz-x16-basic-conformance
-description: Blitz-vs-stock-X16-BASIC conformance — the four lexer and semantics defects are fixed, the float PRINTER bug under them too, PEEK/SYS now honour BANK's ROM bank (build 133), SLEEP waits as the ROM's does (build 143), and READ stops at text in DATA (build 144)
+description: Blitz-vs-stock-X16-BASIC conformance — the four lexer and semantics defects are fixed, the float PRINTER bug under them too, PEEK/SYS now honour BANK's ROM bank (build 133), SLEEP waits as the ROM's does (build 143), READ stops at text in DATA (build 144), and INPUT asks again (build 145)
 metadata:
   type: project
 ---
@@ -102,7 +102,7 @@ The wait still hangs under `-testbench`, see [[gpc-for-step0-semantics]].
 
 `ValEvaluateZTemp0` (`source/runtime/source/functions/strings/val.asm`) serves `VAL`, `READ` and `INPUT`. It gives the
 value of the leading number, and the carry is set when something in the string is not part of it. `READ` raises
-`SYNTAX ERROR` on the carry. `VAL` and `INPUT` do not look at it. Up to build 143 the carry was always clear.
+`SYNTAX ERROR` on the carry. `VAL` does not look at it. Up to build 143 the carry was always clear.
 
 - **The error names the `DATA` line.** `GetStringToBuffer` keeps the start of the item in `zTemp1`. `objPtr` is no good for
   it: after the last item of a line it is already in the next `DATA` statement.
@@ -111,10 +111,22 @@ value of the leading number, and the carry is set when something in the string i
 - **A 0 is put in front of every number,** so `E5`, `-` and an empty item are 0 without an error, as in ROM BASIC.
 - For `DATA $G` ROM BASIC names the line of the `READ`. GPC names the `DATA` line.
 
+## INPUT asks again on text -- FIXED in runtime build 145
+
+On the carry of `ValEvaluateZTemp0`, `INPUT` from the keyboard prints `?REDO FROM START` and goes back to the code after
+`[input.start]`. The compiler writes `[input.start]` before the prompt, so the prompt comes again too. `INPUT#` raises
+`BAD VALUE`. The first character that is not part of the number is in A, and a colon counts as the end of the number.
+
+- **All of `input.asm` is in the `banked` section** and leaves through `.exitbank`. `GetStringToBuffer` stays in low RAM
+  and calls `InputLookNext` and `InputBumpNext` through its vectors while bank 1 is selected.
+- **X goes back to its value at `[input.start]`,** because the index of an array element is already on the number stack
+  when `[input]` runs.
+- `1.2.3` and `1E2.5` end at the second decimal point, in `VAL` and in the compiler (`tofloat.asm`).
+
 ## Still open
 
 - **Cosmetic only:** Blitz prints `0.5`, real X16 BASIC prints `.5` (no leading zero). Trailing zeros are now gone.
-- `INPUT` of text into a number gives 0, and `VAL("1.2.3")` gives 1. The list is in `TODO.md` under Bugs.
+- `INPUT` answered with RETURN alone gives 0 or `""`. ROM BASIC keeps the old value.
 - `STR$` passes 8 decimal places, `PRINT` passes 7 — both go through the same rounding now.
 
 See [[blitz-x16-r44-plus-keywords]] and [[blitz-x16-build-setup]].

@@ -298,17 +298,22 @@ Spaces inside a number count for nothing, as in X16 BASIC. `DATA 1 2` is 12 and 
 
 GPC still takes `DATA "5"` and `DATA -$10`, which X16 BASIC refuses.
 
-### Numbers from text that GPC reads wrong -- OPEN, raised 2026-12-29
+### `INPUT` of a number takes text as 0 -- FIXED 2026-12-29, raised 2026-12-29
 
-Measured on R49 and in runtime build 144.
+Text typed for a number gave 0. X16 BASIC prints `?REDO FROM START` and starts the whole `INPUT` again, with its prompt
+and its first variable. Runtime build 145 does the same. `INPUT#` of text into a number gave 0 too. It now stops with
+`BAD VALUE`, where X16 BASIC has `?FILE DATA ERROR`. A colon ends a number, so `12:30` is 12 in both.
 
-| statement | X16 BASIC | GPC |
-|---|---|---|
-| `INPUT A`, typed `AB` | `?REDO FROM START`, and asks again | 0 |
-| `INPUT#5,A` of `AB` | `?FILE DATA ERROR` | 0 |
-| `INPUT A`, typed nothing | keeps the old value | 0 |
-| `VAL("1.2.3")` | 1.2 | 1 |
-| `READ A` with `DATA 1E2.5` | `?SYNTAX ERROR` | 8.63616856E+21 |
+`[input.start]` is now the first code of the statement, before the prompt, and it keeps the place to go back to. All of
+`INPUT` runs from bank 1. That makes the core a page shorter, and a self-contained program has 256 bytes more.
+
+One difference stays. RETURN alone gives 0 or `""`. X16 BASIC keeps the old value.
+
+### `1.2.3` is read as 1, and `1E2.5` as a large number -- FIXED 2026-12-29, raised 2026-12-29
+
+A second decimal point dropped the fraction, and a decimal point in an exponent counted as a digit. `VAL("1.2.3")` is
+now 1.2 and `VAL("1E2.5")` 100, as in X16 BASIC. `PRINT 1.2.3` prints `1.2` and `.3` in both. `tofloat.asm` serves the
+compiler and the runtime.
 
 ### `CMD` stays on after `PRINT#` and `INPUT#` -- FIXED 2026-12-27, raised 2026-12-27
 

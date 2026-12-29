@@ -8,7 +8,8 @@ metadata:
   modified: 2026-10-02T08:27:52.926Z
 ---
 
-**Re-measured 2026-12-29, build 144: 35 bytes left under `GPBase $3100`.** Build 143 had 3, build 142 10, build 141 15, build 140 17, build 139 36, build 138 51,
+**Re-measured 2026-12-29, build 145: 9 bytes left under `GPBase $3000`, and `ObjectBase` is `$3600`.** `INPUT` moved to
+bank 1, 236 bytes, which took the core below the page. Under `GPBase $3100` build 144 had 35, build 143 3, build 142 10, build 141 15, build 140 17, build 139 36, build 138 51,
 build 137 79.
 
 **Re-measured 2026-12-25, build 136: 119 bytes left under `GPBase $3100`,** and 81 under
