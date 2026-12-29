@@ -1,14 +1,41 @@
-# GPC 1.2.5 release notes
+# GPC 1.2.6 release notes
 
-GPC 1.2.5 fixes one bug of 1.2.4, in the assembler of `GP.ASM` blocks. The
-keywords, the library and the samples are those of 1.2.0.
+GPC 1.2.6 makes `INPUT`, `READ`, `GET`, `SLEEP`, `CMD` and `VAL` work as in
+X16 BASIC where 1.2.5 did not. The library and the samples are those of
+1.2.0.
 
-- Download: `gpc-release-1.2.5.zip`.
+- Download: `gpc-release-1.2.6.zip`.
 - Target: X16 ROM R49.
-- Runtime: build 140, as in 1.2.4.
+- Runtime: build 145.
 
 `README.md` covers using the compiler. `GPC-BASIC/GP-BASIC.md` is the
 manual for the language and the library.
+
+## Fixed in 1.2.6
+
+- Text typed at an `INPUT` of a number prints `?REDO FROM START`, and the
+  `INPUT` starts again. In 1.2.5 the text counted as 0. `INPUT#` of text into
+  a number stops the program with `BAD VALUE`.
+- `READ` of a number stops with `SYNTAX ERROR` when the `DATA` holds text.
+  The address after the error is that of the `DATA` line. In 1.2.5 the text
+  counted as 0.
+- Spaces inside a number do not count in `READ`, `INPUT`, `INPUT#` and `VAL`.
+  `DATA - 1 2` is -12.
+- `VAL("1.2.3")` is 1.2 and `VAL("1E2.5")` is 100. They gave 1 and a large
+  number.
+- `GET` and `GET#` take a list, as in `GET A$,B$`, and number variables, as
+  in `GET N`. In 1.2.5 the list stopped with `SYNTAX ERROR`, and `GET N` did
+  not compile.
+- `GET#` from a file opened on device 0, the keyboard, gives `""` when no key
+  is waiting. In 1.2.5 it waited for a typed line.
+- `SLEEP n` waits n+1 ticks of the 60 Hz clock, and `SLEEP` with no argument
+  waits for the next frame. In 1.2.5 a bare `SLEEP` did not wait. Ctrl+C
+  stops the program during a `SLEEP`.
+- `PRINT#`, `INPUT#`, `GET#`, `LINPUT#` and `BINPUT#` end `CMD`. In 1.2.5 the
+  next `PRINT` still went to the file.
+- `INPUT`, `LINPUT` and `GET` read the keyboard while `CMD` is on. In 1.2.5
+  they read from the file.
+- A self-contained program has 256 bytes more memory.
 
 ## Fixed in 1.2.5
 
@@ -84,17 +111,24 @@ manual for the language and the library.
 - `INPUT#` past the end of a file, or on a file that does not exist, gives
   `""` or 0, and `ST` tells why. In 1.2.0 the program hung.
 
-## Upgrading from 1.2.4
+## Upgrading from 1.2.5 or 1.2.4
 
-- Replace `GPC.BIN`. The runtime and image files are those of 1.2.4.
-- A program compiled with 1.2.4 needs no recompile.
+- Replace every file. The runtime and image files are now
+  `GPC.IMG.145.BIN`, `GP1.IMG.145.BIN`, `GPB.RT.145.BIN`,
+  `GPC.RT.145.BIN` and `GP1.RT.145.BIN`.
+- Recompile a program to give it the fixes.
+- A shared program of 1.2.5 or 1.2.4 needs the runtime files of build 140.
+  Recompile it, or keep those files on the drive.
+- Look for `SLEEP 1` in a loop that runs once a frame. It now waits for two
+  frames. Write `SLEEP`.
+- Look for a `PRINT` that goes to a file through `CMD` after a `PRINT#` or an
+  `INPUT#`. It now goes to the screen. Write `CMD` again.
+- Look for `DATA` and files with text where the program reads a number. The
+  program now stops there.
 
 ## Upgrading from 1.2.3, 1.2.2, 1.2.1 or 1.2.0
 
-- Replace every file. The runtime and image files are now
-  `GPC.IMG.140.BIN`, `GP1.IMG.140.BIN`, `GPB.RT.140.BIN`,
-  `GPC.RT.140.BIN` and `GP1.RT.140.BIN`.
-- Recompile a program to give it the fixes.
+- The points for 1.2.5 above hold as well.
 - A shared program needs the runtime files of the version that compiled it:
   build 136 for 1.2.3, 135 for 1.2.2, 134 for 1.2.1 and 133 for 1.2.0.
   Recompile it, or keep those files on the drive.
@@ -134,7 +168,7 @@ before 1.2.0. Versions 1.0.0 and 1.1.0 went to testers only.
 - GPC.HELP, the manual on the X16.
 - More room for code. The largest `LOW CODE`:
 
-  | Build | 0.9.114 | 1.2.5 |
+  | Build | 0.9.114 | 1.2.6 |
   | --- | --- | --- |
   | self-contained, `CORE` | 18,432 | 22,272 |
   | self-contained, `GPBASIC` | - | 20,736 |
@@ -152,8 +186,8 @@ before 1.2.0. Versions 1.0.0 and 1.1.0 went to testers only.
 - The engine is `GPC.BIN`. It was `GPC.BLITZ.BIN`.
 - The compiler reads the source in two passes and writes the object
   straight to disk.
-- A self-contained compile copies its runtime from `GPC.IMG.140.BIN` and
-  `GP1.IMG.140.BIN`. Without them it stops with `NO RUNTIME IMAGE`.
+- A self-contained compile copies its runtime from `GPC.IMG.145.BIN` and
+  `GP1.IMG.145.BIN`. Without them it stops with `NO RUNTIME IMAGE`.
 - An input file that is not a tokenised BASIC PRG stops with
   `NOT A BASIC PRG FILE`. GPC.PRG checks the same at its prompt.
 - The engine scratches the last run's object and map before it compiles.
@@ -218,15 +252,15 @@ section 3 documents each one.
   slot's size. A `SPC(n)` line in a group declares an empty slot of n bytes,
   0 to 50.
 
-## Runtime, build 140
+## Runtime, build 145
 
-- A shared program loads one of two runtimes. `GPB.RT.140.BIN` holds the GP
-  handlers. `GPC.RT.140.BIN` holds the core only and leaves more room.
+- A shared program loads one of two runtimes. `GPB.RT.145.BIN` holds the GP
+  handlers. `GPC.RT.145.BIN` holds the core only and leaves more room.
 - Rarely used handlers run from bank 1. A shared program loads
-  `GP1.RT.140.BIN` beside its runtime. A self-contained program carries the
+  `GP1.RT.145.BIN` beside its runtime. A self-contained program carries the
   bank 1 code.
-- A missing runtime file is named on screen: `?RTB140`, `?RTC140` or
-  `?RT1140`.
+- A missing runtime file is named on screen: `?RTB145`, `?RTC145` or
+  `?RT1145`.
 - A runtime error inside a region prints the bank and the address, as in
   `$0C:AAF4`. GPC.ERR takes that form.
 - A program loaded by `LOAD` from a compiled program starts with every
@@ -323,8 +357,8 @@ A program `#INCLUDE`s the modules it uses, and pays only for those.
 
 ## Tools
 
-- GPC.PRG is a shared GP.BASIC program. It needs `GPB.RT.140.BIN` and
-  `GP1.RT.140.BIN` beside it.
+- GPC.PRG is a shared GP.BASIC program. It needs `GPB.RT.145.BIN` and
+  `GP1.RT.145.BIN` beside it.
 - GPC.HELP is the manual on the X16: `GPC.HELP.PRG`, `GPC.HELP.OVL` and
   `HELP-TXT/`. It has 76 topics and a page for each library module. An
   example program opens from the index in syntax colour.
@@ -355,9 +389,9 @@ Every sample carries its runtime and runs from its own folder, under
 - Replace every file from 0.9.114. `GPC.BLITZ.BIN` is now `GPC.BIN`. A
   script that loads the engine by name needs the new name. `GPC.INPUT`
   keeps its first four lines as they were.
-- Copy the runtime files with the compiler: `GPC.IMG.140.BIN`,
-  `GP1.IMG.140.BIN`, `GPB.RT.140.BIN`, `GPC.RT.140.BIN` and
-  `GP1.RT.140.BIN`.
+- Copy the runtime files with the compiler: `GPC.IMG.145.BIN`,
+  `GP1.IMG.145.BIN`, `GPB.RT.145.BIN`, `GPC.RT.145.BIN` and
+  `GP1.RT.145.BIN`.
 - Recompile every shared program. A 0.9.114 shared program needs the
   runtime from 0.9.114. Self-contained programs carry their runtime and keep
   running.
@@ -371,9 +405,6 @@ Every sample carries its runtime and runs from its own folder, under
 
 ## Known issues
 
-- `SLEEP n` waits n ticks of the 60 Hz clock. ROM BASIC waits n+1 frames.
-  `SLEEP 0` and a bare `SLEEP` return at once, where ROM BASIC waits for the
-  next frame. Write `SLEEP 1`.
 - A `GP.ASM` `{VAR}` with a sigil or an array needs a `.SYM` from
   BASLOAD-GPC. Under ROM BASLOAD, `{N%}`, `{N$}`, `{N()}` and `{N%()}` stop
   the compile with `UNKNOWN VARIABLE IN {}`. A plain `{N}` works under
@@ -383,20 +414,22 @@ Every sample carries its runtime and runs from its own folder, under
   compile stops with `FN ABOVE ITS DEF FN IN ANOTHER BANK`. The same goes for
   two `DEF FN` of one function, with `DEF FN AGAIN IN ANOTHER BANK`.
 - A function used before its `DEF FN` has run gives a value. X16 BASIC stops
-  with `?UNDEF'D FUNCTION ERROR`.
+  with `?UNDEF'D FUNCTION ERROR`. `DEF FNA%(X)` compiles, where X16 BASIC
+  stops with `?SYNTAX ERROR`.
 - `=`, `<` and `>` take two amounts one cent apart as equal from 2,097,152
   up, so `3000000.01=3000000.02` is true. Compare the difference with 0, as
   in `(A-B)=0`, which is exact.
 - Past the end of a file, `INPUT#` gives `""` or 0. X16 BASIC keeps the old
   value of the variable. Read `ST` after each `INPUT#`.
-- `CMD` stays on after a `PRINT#` or an `INPUT#`, and the next `PRINT` still
-  goes to the file. X16 BASIC ends `CMD` there. `CLOSE` of the file ends it
-  in both, so end with `PRINT#5:CLOSE 5`.
-- `GET#` from a file opened on device 0, the keyboard, waits for a typed
-  line. X16 BASIC gives `""` when no key is waiting. Use `GET`.
+- RETURN alone at an `INPUT` gives `""` or 0. X16 BASIC keeps the old value
+  of the variable.
+- `GET N` takes a key that is not a digit as 0. X16 BASIC stops with
+  `?SYNTAX ERROR` at a letter.
+- `READ N` takes `DATA "5"` and `DATA -$10` as numbers. X16 BASIC stops with
+  `?SYNTAX ERROR`.
+- A `FOR` index that the loop body sets to 4294967295 goes on from 0.
 - These raise an error in X16 BASIC and none in a compiled program:
-  `CHR$(300)`, `NOT 70000`, `EXP(999)`, and `READ A` of `DATA` that is not a
-  number.
+  `CHR$(300)`, `NOT 70000`, `EXP(999)`, `SLEEP -1` and `SLEEP 65536`.
 
 ## Licence
 

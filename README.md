@@ -19,26 +19,26 @@ Forked from Paul Robson's original:
 
 ## What's new
 
-[RELEASE-NOTES.md](RELEASE-NOTES.md) lists what 1.2.1 to 1.2.5 fix, every
-change since 0.9.114, and how to move an older program to 1.2.5.
+[RELEASE-NOTES.md](RELEASE-NOTES.md) lists what 1.2.1 to 1.2.6 fix, every
+change since 0.9.114, and how to move an older program to 1.2.6.
 
 ## What is in the zip
 
 The zip holds one folder, `GPC`, and every file below is inside it. Copy
 `GPC` to the SD card or the emulator's host folder.
 
-`140` is the runtime build number. Every file that carries it comes from the
+`145` is the runtime build number. Every file that carries it comes from the
 same build.
 
 | | |
 | --- | --- |
 | `GPC.PRG` | the compiler front end, the program you run |
 | `GPC.BIN` | the compiler engine, which `GPC.PRG` loads |
-| `GPC.IMG.140.BIN` | the runtime a self-contained program carries |
-| `GP1.IMG.140.BIN` | the bank 1 code a self-contained program carries |
-| `GPB.RT.140.BIN` | the shared runtime with the GP handlers |
-| `GPC.RT.140.BIN` | the shared runtime without the GP handlers |
-| `GP1.RT.140.BIN` | the bank 1 code both shared runtimes load |
+| `GPC.IMG.145.BIN` | the runtime a self-contained program carries |
+| `GP1.IMG.145.BIN` | the bank 1 code a self-contained program carries |
+| `GPB.RT.145.BIN` | the shared runtime with the GP handlers |
+| `GPC.RT.145.BIN` | the shared runtime without the GP handlers |
+| `GP1.RT.145.BIN` | the bank 1 code both shared runtimes load |
 | `GPC.ERR.PRG` | turns a runtime error address into a source line |
 | `GPC.ERR.OVL` | the banked code of `GPC.ERR.PRG` |
 | `GPC.HELP.PRG` | the GPC reference, on the X16 |
@@ -151,7 +151,7 @@ folder, or `/GPC/GPC.BIN` when the current folder has none. A shared compile
 first prints `** SHARED RUNTIME SELECTED, REMEMBER TO INCLUDE IT **`.
 
 `GPC.PRG` is itself a shared program that uses the GP handlers. It needs
-`GPB.RT.140.BIN` and `GP1.RT.140.BIN` (see [where the runtime files
+`GPB.RT.145.BIN` and `GP1.RT.145.BIN` (see [where the runtime files
 go](#where-the-runtime-files-go)).
 
 ### What the compiler prints
@@ -159,7 +159,7 @@ go](#where-the-runtime-files-go)).
 The engine prints its name and version, then the two file names:
 
 ```text
-GPC SQUEALING... V1.2.5
+GPC SQUEALING... V1.2.6
 IN:  DIR.PRG
 OUT: C.DIR.PRG
 ```
@@ -254,7 +254,7 @@ Then `LOAD "GPC.BIN",8` and `RUN`.
   and the object's `.OVL`.
 - A source it cannot read stops with `SOURCE NOT FOUND OR EMPTY`. One that
   does not load at `$0801` stops with `NOT A BASIC PRG FILE`.
-- A self-contained compile reads `GPC.IMG.140.BIN` and `GP1.IMG.140.BIN` from
+- A self-contained compile reads `GPC.IMG.145.BIN` and `GP1.IMG.145.BIN` from
   the current folder, or from `/GPC/`. Without them it prints
   `NO RUNTIME IMAGE` and writes nothing. A shared compile does not read them.
 
@@ -282,29 +282,29 @@ from a compatible build. Otherwise it loads one:
 
 | File | Loads at | Loaded for |
 | --- | --- | --- |
-| `GPB.RT.140.BIN` | `$6F00` | a `GPBASIC` program |
-| `GPC.RT.140.BIN` | `$7700` (`RTBASE`) | a `CORE` program |
-| `GP1.RT.140.BIN` | `$A000` in RAM bank 1 | every shared program |
+| `GPB.RT.145.BIN` | `$6F00` | a `GPBASIC` program |
+| `GPC.RT.145.BIN` | `$7700` (`RTBASE`) | a `CORE` program |
+| `GP1.RT.145.BIN` | `$A000` in RAM bank 1 | every shared program |
 
-`GPB.RT.140.BIN` holds the GP handlers and the core. `GPC.RT.140.BIN` holds
-the core only. `GP1.RT.140.BIN` holds the bank 1 code.
+`GPB.RT.145.BIN` holds the GP handlers and the core. `GPC.RT.145.BIN` holds
+the core only. `GP1.RT.145.BIN` holds the bank 1 code.
 
 The compiler chooses between the first two at compile time, and an edit to the
 program can change the choice. Keep all three files available.
 
 A shared program's workspace ends where the runtime starts: `$6F00` for
 `GPBASIC`, `$7700` for `CORE`. A `CORE` program uses the memory the GP
-handlers occupied, so the next `GPBASIC` program loads `GPB.RT.140.BIN` again.
+handlers occupied, so the next `GPBASIC` program loads `GPB.RT.145.BIN` again.
 
 #### Where the runtime files go
 
 The bootstrap looks in three places, in order: the current folder, `/GPC/`,
-then the root of the drive. It loads `GP1.RT.140.BIN` from the place the
+then the root of the drive. It loads `GP1.RT.145.BIN` from the place the
 runtime came from.
 
 A file that is not found prints `?RT`, the third letter of its name and the
-build number, then returns to BASIC: `?RTB140` for `GPB.RT.140.BIN`, `?RTC140`
-for `GPC.RT.140.BIN`, `?RT1140` for `GP1.RT.140.BIN`.
+build number, then returns to BASIC: `?RTB145` for `GPB.RT.145.BIN`, `?RTC145`
+for `GPC.RT.145.BIN`, `?RT1145` for `GP1.RT.145.BIN`.
 
 A shared object carries the file name of the runtime it was compiled against,
 so a runtime from another build is not found. Recompile every shared program
@@ -365,8 +365,8 @@ section 3.12 covers regions.
 answers with the BASIC line, the source file the line came from, and the
 nearest label above it.
 
-It is a shared program that uses the GP handlers, so it needs `GPB.RT.140.BIN`
-and `GP1.RT.140.BIN`. It needs `GPC.ERR.OVL` beside it. It runs on an 80x30
+It is a shared program that uses the GP handlers, so it needs `GPB.RT.145.BIN`
+and `GP1.RT.145.BIN`. It needs `GPC.ERR.OVL` beside it. It runs on an 80x30
 screen.
 
 | Menu | Items |
@@ -419,8 +419,8 @@ from `/GPC/HELP-TXT/` when there is none beside it. The folder name `HELP-TXT`
 is fixed. When the index does not load it prints
 `GPC.HELP: HELP-TXT/GPC.HELP.IDX WOULD NOT LOAD.` and ends.
 
-It is a shared program that uses the GP handlers, so it needs `GPB.RT.140.BIN`
-and `GP1.RT.140.BIN`. It needs `GPC.HELP.OVL` beside it.
+It is a shared program that uses the GP handlers, so it needs `GPB.RT.145.BIN`
+and `GP1.RT.145.BIN`. It needs `GPC.HELP.OVL` beside it.
 
 On the index:
 
@@ -491,11 +491,6 @@ TOKENISING HELLO.BASL ...
 
 ## Known issues
 
-- `SLEEP n` in a compiled program waits n ticks of the 60 Hz clock. ROM BASIC
-  waits n+1 frames. `SLEEP 0`, and `SLEEP` with no argument, return at once
-  in a compiled program, where ROM BASIC waits for the next frame. A loop
-  paced by a bare `SLEEP` runs unpaced, with no error. Write `SLEEP 1`, which
-  waits for the next frame.
 - A `GP.ASM` `{VAR}` with a sigil or an array needs a `.SYM` from
   BASLOAD-GPC. ROM BASLOAD's symbol file records names without the sigil,
   so `{N%}`, `{N$}`, `{N()}` and `{N%()}` stop the compile with
@@ -506,20 +501,22 @@ TOKENISING HELLO.BASL ...
   compile stops with `FN ABOVE ITS DEF FN IN ANOTHER BANK`. The same goes for
   two `DEF FN` of one function, with `DEF FN AGAIN IN ANOTHER BANK`.
 - A function used before its `DEF FN` has run gives a value. X16 BASIC stops
-  with `?UNDEF'D FUNCTION ERROR`.
+  with `?UNDEF'D FUNCTION ERROR`. `DEF FNA%(X)` compiles, where X16 BASIC
+  stops with `?SYNTAX ERROR`.
 - `=`, `<` and `>` take two amounts one cent apart as equal from 2,097,152
   up, so `3000000.01=3000000.02` is true. Compare the difference with 0, as
   in `(A-B)=0`, which is exact.
 - Past the end of a file, `INPUT#` gives `""` or 0. X16 BASIC keeps the old
   value of the variable. Read `ST` after each `INPUT#`.
-- `CMD` stays on after a `PRINT#` or an `INPUT#`, and the next `PRINT` still
-  goes to the file. X16 BASIC ends `CMD` there. `CLOSE` of the file ends it
-  in both, so end with `PRINT#5:CLOSE 5`.
-- `GET#` from a file opened on device 0, the keyboard, waits for a typed
-  line. X16 BASIC gives `""` when no key is waiting. Use `GET`.
+- RETURN alone at an `INPUT` gives `""` or 0. X16 BASIC keeps the old value
+  of the variable.
+- `GET N` takes a key that is not a digit as 0. X16 BASIC stops with
+  `?SYNTAX ERROR` at a letter.
+- `READ N` takes `DATA "5"` and `DATA -$10` as numbers. X16 BASIC stops with
+  `?SYNTAX ERROR`.
+- A `FOR` index that the loop body sets to 4294967295 goes on from 0.
 - These raise an error in X16 BASIC and none in a compiled program:
-  `CHR$(300)`, `NOT 70000`, `EXP(999)`, and `READ A` of `DATA` that is not a
-  number.
+  `CHR$(300)`, `NOT 70000`, `EXP(999)`, `SLEEP -1` and `SLEEP 65536`.
 
 ## License
 

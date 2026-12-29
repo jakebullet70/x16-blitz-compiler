@@ -22,6 +22,7 @@ junction; re-make it first if a rename breaks it. See [memory-is-git-tracked](me
 ## Build and toolchain
 - [Release 1.2.0 progress](release-1-2-0-progress.md) — done 2026-10-08, zip built; 0.9.114 was the last public release (1.0.0 and 1.1.0 went to testers), so RELEASE-NOTES.md runs from 0.9.114
 - [v1.2.1 release](release-1-2-1-progress.md) — runtime 134, seven fixes; three traps when staging: the tokeniser's build folder, line ends, Java
+- [v1.2.6 release](release-1-2-6-progress.md) — runtime 145, `INPUT`, `READ`, `GET`, `SLEEP`, `CMD` and `VAL` as in X16 BASIC; tag V1.2.6
 - [v1.2.5 release](release-1-2-5-progress.md) — runtime 140, one GP.ASM fix; only GPC.BIN and the texts changed; tag V1.2.5
 - [v1.2.4 release](release-1-2-4-progress.md) — runtime 140, seven fixes; tag V1.2.4
 - [v1.2.3 release](release-1-2-3-progress.md) — runtime 136, four fixes; zip built 2026-12-25, tag V1.2.3
