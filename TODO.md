@@ -287,7 +287,28 @@ GPC runs on past each of these. Measured on R49 with one program each.
 | `X$=CHR$(300)` | `?ILLEGAL QUANTITY ERROR` |
 | `Z=NOT 70000` | `?ILLEGAL QUANTITY ERROR` |
 | `Z=EXP(999)` | `?OVERFLOW ERROR` |
-| `READ A` with `DATA ABC` | `?SYNTAX ERROR` in the `DATA` line |
+
+### `READ` of a number takes text in `DATA` as 0 -- FIXED 2026-12-29, raised 2026-12-26
+
+`READ A` with `DATA ABC` gave 0, and with `DATA 12AB` 12. X16 BASIC stops with `?SYNTAX ERROR` in the `DATA` line.
+Runtime build 144 stops with `SYNTAX ERROR` too, and the address after the `@` is in the `DATA` line.
+
+Spaces inside a number count for nothing, as in X16 BASIC. `DATA 1 2` is 12 and `DATA - 5` is -5. They were 1 and 0.
+`VAL`, `INPUT` and `INPUT#` have the same reading of a number, so `VAL("1 2")` is 12.
+
+GPC still takes `DATA "5"` and `DATA -$10`, which X16 BASIC refuses.
+
+### Numbers from text that GPC reads wrong -- OPEN, raised 2026-12-29
+
+Measured on R49 and in runtime build 144.
+
+| statement | X16 BASIC | GPC |
+|---|---|---|
+| `INPUT A`, typed `AB` | `?REDO FROM START`, and asks again | 0 |
+| `INPUT#5,A` of `AB` | `?FILE DATA ERROR` | 0 |
+| `INPUT A`, typed nothing | keeps the old value | 0 |
+| `VAL("1.2.3")` | 1.2 | 1 |
+| `READ A` with `DATA 1E2.5` | `?SYNTAX ERROR` | 8.63616856E+21 |
 
 ### `CMD` stays on after `PRINT#` and `INPUT#` -- FIXED 2026-12-27, raised 2026-12-27
 

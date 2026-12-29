@@ -21,12 +21,8 @@
 CommandXInput: ;; [input]
 		.entercmd
 		phy 								; save Y
-		inx									; space on stack
-_INError:		
 		jsr 	InputStringToBuffer 		; input from keyboard
-		.set16 	zTemp0,ReadBufferSize		; convert from here
-		jsr 	ValEvaluateZTemp0
-		bcs 	_INError 					; failed, try again.
+		jsr 	ValReadBuffer 				; make it a number. Text counts as 0.
 		ply 								; restore Y
 		.exitcmd
 
@@ -35,13 +31,7 @@ CommandInputString: ;; [input$]
 		phy 								; save Y
 		jsr 	InputStringToBuffer 		; input from keyboard
 		inx 								; make space on stack
-		jsr 	FloatSetZero 				; store as string on stack
-		lda 	#ReadBufferSize & $FF
-		sta 	NSMantissa0,x
-		lda 	#ReadBufferSize >> 8
-		sta 	NSMantissa1,x
-		lda 	#NSSString
-		sta 	NSStatus,x
+		jsr 	LinputResult 				; the buffer as a string
 		ply 								; restore Y
 		.exitcmd
 

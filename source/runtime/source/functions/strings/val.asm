@@ -24,77 +24,81 @@ ValUnary: ;; [val]
 		sta 	zTemp0
 		lda 	NSMantissa1,x
 		sta 	zTemp0+1
-		jsr 	ValEvaluateZTemp0 			; always succeeds now (see below)
+		jsr 	ValEvaluateZTemp0 			; the carry is of no interest to VAL
 		.exitcmd
 
 ; ************************************************************************************************
 ;
-;								Evaluate value at zTemp0 into X.
+;		Make the text in the read buffer a number in a new stack slot. READ and INPUT.
 ;
-;		Interpreted BASIC's VAL never errors: it returns the value of the LEADING numeric part of
-;		the string, or 0 when there is none -- VAL("")=0, VAL("AB")=0, VAL("12AB")=12, VAL(" -3")
-;		=-3. This used to raise BAD VALUE on an empty string and on the first non-numeric
-;		character (which broke, e.g., JUSTACLOCK's VAL(YO$) when YO$ was empty). Now it seeds the
-;		result to 0, stops at the first character that is not part of a number, and returns what
-;		it has built.
+; ************************************************************************************************
+
+ValReadBuffer:
+		inx 								; space on stack
+		.set16 	zTemp0,ReadBufferSize 		; and on into ValEvaluateZTemp0
+
+; ************************************************************************************************
+;
+;		Evaluate the string at zTemp0 into S[X]. Carry set: something in it is not part of the number.
+;
+;		The value is that of the leading numeric part, or 0 when there is none, as VAL gives in ROM
+;		BASIC: VAL("")=0, VAL("AB")=0, VAL("12AB")=12. READ takes the carry as an error. VAL and INPUT
+;		do not look at it.
+;
+;		Spaces count for nothing, inside a number too: "- 1 2" is -12.
 ;
 ; ************************************************************************************************
 
 ValEvaluateZTemp0:
 		phy
-		jsr 	FloatSetZero 				; default result 0 -- covers "" and non-numeric input
-		lda 	#ESTA_Low 					; a first-character rejection must take FloatEncode's
-		sta 	encodeState 				; integer path (_ENFail), never ENConstructFinal with a
-		;									; stale decimal/exponent state left by an earlier VAL.
-		lda 	(zTemp0) 					; length: empty string is just 0
-		beq 	_VMCReturn
+		lda 	#"0" 						; a 0 in front starts the number. "", "-" and "E5"
+		jsr 	FloatEncodeStart 			; are 0 that way, as in ROM BASIC.
 		ldy 	#0 							; start position
-_VMCSpaces:
-		iny 								; skip leading spaces
-		lda 	(zTemp0),y
-		cmp 	#" "
-		beq 	_VMCSpaces
+		jsr 	_VMCGetChar
 		pha 								; save first character (for the sign test)
 		cmp 	#"+" 						; is it + or - ?
 		beq 	_VMCSign
 		cmp 	#"-"
 		bne 	_VMCStart
 _VMCSign:
-		iny 								; skip over the sign.
-		;
-		;		Evaluation loop
-		;
+		jsr 	_VMCGetChar 				; skip over the sign.
 _VMCStart:
-		lda 	(zTemp0),y 					; first character of the number proper.
 		cmp 	#"$" 						; $hhhh hexadecimal constant ?
 		beq 	_VMCHex
 		cmp 	#"%" 						; %bbbb binary constant ?
 		beq 	_VMCBinary
-		sec 								; initialise first time round.
 _VMCNext:
-		tya 								; reached end of string
-		dec 	a
-		eor 	(zTemp0) 					; compare length preserve carry.
-		beq 	_VMCFinalise 				; yes -- finalise the number built so far.
-
-		lda 	(zTemp0),y 					; encode a number.
-		iny
-		jsr 	FloatEncode 				; send it to the number-builder
+		jsr 	FloatEncodeContinue 		; send it to the number-builder
 		bcc 	_VMCStopped 				; not part of a number: stop, it is already finalised.
-		clc 								; next time round, continue
+		jsr 	_VMCGetChar
 		bra 	_VMCNext
 
-_VMCFinalise:
-		lda 	#0 							; end of string: feed a duff value to finalise the last
-		jsr 	FloatEncode 				; digit (a no-op for an integer, constructs a fraction/exp).
 _VMCStopped:
 		pla 								; if it was -ve
 		cmp 	#"-"
 		bne 	_VMCReturn
 		jsr		FloatNegate 				; negate it.
 _VMCReturn:
+		cpy 	#1 							; Y is 0 when the whole string was used
 		ply
-		clc 								; VAL always succeeds
+		rts
+
+;
+;		The next character that is not a space, in A, with its position in Y. At the end of the string
+;		A and Y are 0. The number-builder and the digit test both stop at a 0.
+;
+_VMCGetChar:
+		tya
+		cmp 	(zTemp0)
+		bcs 	_VMCGCEnd
+		iny
+		lda 	(zTemp0),y
+		cmp 	#" "
+		beq 	_VMCGetChar
+		rts
+_VMCGCEnd:
+		ldy 	#0
+		tya
 		rts
 
 ; ************************************************************************************************
@@ -104,11 +108,11 @@ _VMCReturn:
 ;		here only knew decimal (FloatEncode), so READ of a hex DATA value (e.g. TILEDEMO's palette
 ;		table, DATA $44,$04,...) silently returned 0 and the tiles went black instead of grey.
 ;
-;		The result slot S[X] is already zero (FloatSetZero above) and an integer (exponent 0), so
-;		just accumulate the digits into its mantissa: shift left 4 (hex) or 1 (binary) and OR each
-;		digit in, mirroring the compiler's InlineNonDecimal. Stop at the first character that is not
-;		a valid digit for the base, exactly as the decimal path stops at the first non-digit. The
-;		leading-sign handling above still applies: '-' was saved on the stack for _VMCStopped.
+;		The result slot S[X] is already zero and an integer (exponent 0), so just accumulate the digits
+;		into its mantissa: shift left 4 (hex) or 1 (binary) and OR each digit in, mirroring the
+;		compiler's InlineNonDecimal. Stop at the first character that is not a valid digit for the
+;		base, as the decimal path does. The leading-sign handling above still applies: '-' was saved
+;		on the stack for _VMCStopped.
 ;
 ; ************************************************************************************************
 
@@ -119,18 +123,12 @@ _VMCBinary:
 		lda 	#2 							; binary: digit value must be < 2
 _VMCBase:
 		sta 	valBase
-		iny 								; consume the '$' or '%'
 _VMCBaseLoop:
-		tya 								; reached end of string ?
-		dec 	a
-		eor 	(zTemp0)
-		beq 	_VMCStopped 				; yes -- number complete, apply any sign and return.
-		lda 	(zTemp0),y 					; next character
+		jsr 	_VMCGetChar
 		jsr 	_VMCHexDigit 				; -> 0..15, CS if a valid hex digit
 		bcc 	_VMCStopped 				; not a digit at all: stop here.
 		cmp 	valBase 					; in range for this base ? (e.g. '2' under %binary is not)
 		bcs 	_VMCStopped 				; no: stop here.
-		iny 								; consume the digit.
 		pha 								; save digit while shifting.
 		jsr 	FloatShiftLeft 				; mantissa x 2
 		lda 	valBase 					; binary shifts once; hex needs three more (x16 total).

@@ -1,6 +1,6 @@
 ---
 name: blitz-x16-basic-conformance
-description: Blitz-vs-stock-X16-BASIC conformance — the four lexer and semantics defects are fixed, the float PRINTER bug under them too, PEEK/SYS now honour BANK's ROM bank (build 133), and SLEEP waits as the ROM's does (build 143)
+description: Blitz-vs-stock-X16-BASIC conformance — the four lexer and semantics defects are fixed, the float PRINTER bug under them too, PEEK/SYS now honour BANK's ROM bank (build 133), SLEEP waits as the ROM's does (build 143), and READ stops at text in DATA (build 144)
 metadata:
   type: project
 ---
@@ -98,9 +98,23 @@ the flag stays set until the next key.
 
 The wait still hangs under `-testbench`, see [[gpc-for-step0-semantics]].
 
+## READ of a number stops at text -- FIXED in runtime build 144
+
+`ValEvaluateZTemp0` (`source/runtime/source/functions/strings/val.asm`) serves `VAL`, `READ` and `INPUT`. It gives the
+value of the leading number, and the carry is set when something in the string is not part of it. `READ` raises
+`SYNTAX ERROR` on the carry. `VAL` and `INPUT` do not look at it. Up to build 143 the carry was always clear.
+
+- **The error names the `DATA` line.** `GetStringToBuffer` keeps the start of the item in `zTemp1`. `objPtr` is no good for
+  it: after the last item of a line it is already in the next `DATA` statement.
+- **Spaces count for nothing,** inside a number too, as the ROM's `CHRGET` skips them. A test for text that counts a
+  space as text refuses `DATA 1 2`, which is 12 in ROM BASIC.
+- **A 0 is put in front of every number,** so `E5`, `-` and an empty item are 0 without an error, as in ROM BASIC.
+- For `DATA $G` ROM BASIC names the line of the `READ`. GPC names the `DATA` line.
+
 ## Still open
 
 - **Cosmetic only:** Blitz prints `0.5`, real X16 BASIC prints `.5` (no leading zero). Trailing zeros are now gone.
+- `INPUT` of text into a number gives 0, and `VAL("1.2.3")` gives 1. The list is in `TODO.md` under Bugs.
 - `STR$` passes 8 decimal places, `PRINT` passes 7 — both go through the same rounding now.
 
 See [[blitz-x16-r44-plus-keywords]] and [[blitz-x16-build-setup]].

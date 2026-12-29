@@ -22,28 +22,24 @@ CommandXRead: ;; [read]
 		.entercmd
 		phy 								; save Y
 		jsr 	ReadStringToBuffer 			; read element into buffer
-		inx									; space on stack
-		.set16 	zTemp0,ReadBufferSize		; convert from here
-		jsr 	ValEvaluateZTemp0
-		bcs 	_CRError 					; failed
+		jsr 	ValReadBuffer 				; make it a number
+		bcs 	_CRError 					; not a number
 		ply 								; restore Y
 		.exitcmd
 
 _CRError:
-		.error_value
+		ldy 	zTemp1 						; report the DATA line, as ROM BASIC does. The error
+		stz 	codePtr 					; address is codePtr+Y.
+		lda 	zTemp1+1
+		sta 	codePtr+1
+		.error_syntax
 
 CommandReadString: ;; [read$]
 		.entercmd
 		phy 								; save Y
 		jsr 	ReadStringToBuffer 			; read text
 		inx 								; make space on stack
-		jsr 	FloatSetZero 				; store as string on stack
-		lda 	#ReadBufferSize & $FF
-		sta 	NSMantissa0,x
-		lda 	#ReadBufferSize >> 8
-		sta 	NSMantissa1,x
-		lda 	#NSSString
-		sta 	NSStatus,x
+		jsr 	LinputResult 				; the buffer as a string
 		ply 								; restore Y
 		.exitcmd
 
@@ -67,6 +63,10 @@ GetStringToBuffer:
 		jsr 	GetBumpNext 				; consume space and loop round.
 		bra 	GetStringToBuffer
 _RBNoSpace:
+		ldy 	objPtr 						; where the item starts, for the error in READ
+		sty 	zTemp1
+		ldy 	objPtr+1
+		sty 	zTemp1+1
 		stz 	ReadBufferSize 				; empty the buffer.
 		cmp 	#'"' 						; is it a '"'
 		bne 	_RBCommaSep
